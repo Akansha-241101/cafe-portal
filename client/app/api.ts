@@ -1,4 +1,4 @@
-import type { Contact } from "./types";
+import type { Contact } from "../types";
 
 const API_URL = "http://localhost:4000/contacts";
 
@@ -38,10 +38,4 @@ export async function updateContact(
 export async function deleteContact(id: number): Promise<void> {
   const res = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
   if (!res.ok) throw new Error("Failed to delete contact");
-}
-
-export async function deleteContacts(ids: number[]): Promise<void> {
-  await Promise.all(
-    ids.map((id) => fetch(`${API_URL}/${id}`, { method: "DELETE" })),
-  );
 }
