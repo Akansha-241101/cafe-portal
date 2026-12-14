@@ -9,7 +9,6 @@ export const getMenuItems = async () => {
     });
     return res.data;
   } catch (error) {
-    console.error("Failed to get menu items:", error);
     throw error;
   }
 };
@@ -23,7 +22,6 @@ export const createMenuItem = async (payload) => {
     });
     return res.data;
   } catch (error) {
-    console.error("Failed to create menu item:", error);
     throw error;
   }
 };
@@ -37,7 +35,6 @@ export const updateMenuItem = async (id, payload) => {
     });
     return res.data;
   } catch (error) {
-    console.error("Failed to update menu item:", error);
     throw error;
   }
 };
@@ -50,7 +47,6 @@ export const deleteMenuItem = async (id) => {
     });
     return res.data;
   } catch (error) {
-    console.error("Failed to delete menu item:", error);
     throw error;
   }
 };

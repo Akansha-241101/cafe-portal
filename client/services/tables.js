@@ -9,7 +9,6 @@ export const getTables = async () => {
     });
     return res.data;
   } catch (error) {
-    console.error("Failed to get tables:", error);
     throw error;
   }
 };
@@ -23,7 +22,6 @@ export const createTable = async (payload) => {
     });
     return res.data;
   } catch (error) {
-    console.error("Failed to create table:", error);
     throw error;
   }
 };
@@ -37,7 +35,6 @@ export const updateTable = async (id, payload) => {
     });
     return res.data;
   } catch (error) {
-    console.error("Failed to update table:", error);
     throw error;
   }
 };
@@ -50,7 +47,6 @@ export const deleteTable = async (id) => {
     });
     return res.data;
   } catch (error) {
-    console.error("Failed to delete table:", error);
     throw error;
   }
 };

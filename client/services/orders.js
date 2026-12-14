@@ -10,7 +10,6 @@ export const getOrders = async (tableId) => {
     });
     return res.data;
   } catch (error) {
-    console.error("Failed to get orders:", error);
     throw error;
   }
 };
@@ -23,7 +22,6 @@ export const getOrder = async (id) => {
     });
     return res.data;
   } catch (error) {
-    console.error("Failed to get order:", error);
     throw error;
   }
 };
@@ -37,7 +35,6 @@ export const createOrder = async (payload) => {
     });
     return res.data;
   } catch (error) {
-    console.error("Failed to create order:", error);
     throw error;
   }
 };
@@ -51,7 +48,6 @@ export const updateOrder = async (id, payload) => {
     });
     return res.data;
   } catch (error) {
-    console.error("Failed to update order:", error);
     throw error;
   }
 };
@@ -64,7 +60,6 @@ export const getBill = async (id) => {
     });
     return res.data;
   } catch (error) {
-    console.error("Failed to get bill:", error);
     throw error;
   }
 };

@@ -8,19 +8,23 @@ import {
   setStoredThemePreference,
 } from "../lib/themeStorage";
 
+function applyDarkClass(dark) {
+  document.documentElement.classList.toggle("dark", dark);
+}
+
 export default function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState("light");
+  const [theme, setTheme] = useState("dark");
 
   useEffect(() => {
     const initial = resolveInitialThemePreference();
     setTheme(initial);
-    document.body.classList.toggle("dark", initial === "dark");
+    applyDarkClass(initial === "dark");
   }, []);
 
   const isDarkMode = isDarkTheme(theme);
 
   useEffect(() => {
-    document.body.classList.toggle("dark", isDarkMode);
+    applyDarkClass(isDarkMode);
     setStoredThemePreference(theme);
   }, [isDarkMode, theme]);
 

@@ -9,7 +9,6 @@ export const getSeatingAreas = async () => {
     });
     return res.data;
   } catch (error) {
-    console.error("Failed to get seating areas:", error);
     throw error;
   }
 };
@@ -23,7 +22,6 @@ export const createSeatingArea = async (payload) => {
     });
     return res.data;
   } catch (error) {
-    console.error("Failed to create seating area:", error);
     throw error;
   }
 };
@@ -37,7 +35,6 @@ export const updateSeatingArea = async (id, payload) => {
     });
     return res.data;
   } catch (error) {
-    console.error("Failed to update seating area:", error);
     throw error;
   }
 };
@@ -50,7 +47,6 @@ export const deleteSeatingArea = async (id) => {
     });
     return res.data;
   } catch (error) {
-    console.error("Failed to delete seating area:", error);
     throw error;
   }
 };

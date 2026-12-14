@@ -9,7 +9,6 @@ export const getCategories = async () => {
     });
     return res.data;
   } catch (error) {
-    console.error("Failed to get categories:", error);
     throw error;
   }
 };
@@ -23,7 +22,6 @@ export const createCategory = async (payload) => {
     });
     return res.data;
   } catch (error) {
-    console.error("Failed to create category:", error);
     throw error;
   }
 };
@@ -37,7 +35,6 @@ export const updateCategory = async (id, payload) => {
     });
     return res.data;
   } catch (error) {
-    console.error("Failed to update category:", error);
     throw error;
   }
 };
@@ -50,7 +47,6 @@ export const deleteCategory = async (id) => {
     });
     return res.data;
   } catch (error) {
-    console.error("Failed to delete category:", error);
     throw error;
   }
 };
