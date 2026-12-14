@@ -2,22 +2,26 @@
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import ResourceRow from "../components/ResourceRow";
+import ConfirmationModal from "@/components/ConfirmationModal";
+import PageHeader from "@/components/PageHeader";
+import ActionTable from "../components/ActionTable";
+import LinkedResourceForm from "../components/LinkedResourceForm";
+import { showToast } from "@/lib/showToast";
 import {
-  getTables,
-  createTable,
-  updateTable,
-  deleteTable,
-  getSeatingAreas,
+  getTables, createTable, updateTable, deleteTable, getSeatingAreas,
 } from "../../services";
 
 const empty = { name: "", seating_area_id: "" };
+const columns = [
+  { key: "name", label: "Table", render: (r) => r.name },
+  { key: "area", label: "Seating area", render: (r) => r.seating_area_name },
+];
 
 export default function TablesPage() {
   const qc = useQueryClient();
   const [form, setForm] = useState(empty);
   const [editingId, setEditingId] = useState(null);
-  const [message, setMessage] = useState("");
+  const [deleteId, setDeleteId] = useState(null);
   const tables = useQuery({ queryKey: ["tables"], queryFn: getTables });
   const areas = useQuery({ queryKey: ["seating-areas"], queryFn: getSeatingAreas });
 
@@ -31,82 +35,74 @@ export default function TablesPage() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["tables"] });
-      setMessage(editingId ? "Updated" : "Added");
+      showToast("success", editingId ? "Updated" : "Added");
       setForm(empty);
       setEditingId(null);
     },
-    onError: () => setMessage("Save failed"),
+    onError: () => showToast("error", "Save failed"),
   });
 
   const remove = useMutation({
     mutationFn: deleteTable,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["tables"] });
-      setMessage("Deleted");
+      showToast("success", "Deleted");
+      setDeleteId(null);
     },
-    onError: () => setMessage("Delete failed"),
+    onError: () => showToast("error", "Delete failed"),
   });
 
   const onSubmit = (e) => {
     e.preventDefault();
     if (!form.name.trim() || !form.seating_area_id) {
-      return setMessage("Name and seating area are required");
+      return showToast("error", "Name and seating area are required");
     }
     save.mutate();
   };
 
   return (
-    <div className="rounded-lg bg-white p-6 shadow-md">
-      <h2 className="mb-4 text-xl font-semibold text-gray-800">Tables</h2>
-      {message ? <p className="mb-3 text-sm text-gray-600">{message}</p> : null}
-      <form onSubmit={onSubmit} className="mb-6 grid gap-3 sm:grid-cols-2">
-        <input
-          className="rounded border border-gray-300 px-3 py-2"
-          placeholder="Table name"
-          value={form.name}
-          onChange={(e) => setForm({ ...form, name: e.target.value })}
+    <div className="space-y-6">
+      <PageHeader heading="Tables" description="Assign tables to seating areas." />
+      <form id="table-form" onSubmit={onSubmit}>
+        <LinkedResourceForm
+          formId="table-form"
+          nameLabel="Name"
+          nameValue={form.name}
+          onNameChange={(e) => setForm({ ...form, name: e.target.value })}
+          selectLabel="Seating area"
+          selectPlaceholder="Select seating area"
+          selectValue={form.seating_area_id}
+          onSelectChange={(v) => setForm({ ...form, seating_area_id: v })}
+          options={areas.data ?? []}
+          editing={Boolean(editingId)}
+          onCancel={() => { setEditingId(null); setForm(empty); }}
+          pending={save.isPending}
         />
-        <select
-          className="rounded border border-gray-300 px-3 py-2"
-          value={form.seating_area_id}
-          onChange={(e) => setForm({ ...form, seating_area_id: e.target.value })}
-        >
-          <option value="">Select seating area</option>
-          {(areas.data ?? []).map((a) => (
-            <option key={a.id} value={a.id}>{a.name}</option>
-          ))}
-        </select>
-        <div className="flex gap-2">
-          <button type="submit" className="rounded bg-blue-600 px-4 py-2 text-white">
-            {editingId ? "Update" : "Add"}
-          </button>
-          {editingId ? (
-            <button type="button" className="rounded border px-4 py-2" onClick={() => { setEditingId(null); setForm(empty); }}>
-              Cancel
-            </button>
-          ) : null}
-        </div>
       </form>
-      {tables.isLoading ? <p>Loading…</p> : null}
-      {tables.error ? <p className="text-red-600">Failed to load</p> : null}
-      <ul className="space-y-2">
-        {(tables.data ?? []).map((row) => (
-          <ResourceRow
-            key={row.id}
-            label={`${row.name} (${row.seating_area_name})`}
-            onEdit={() => {
-              setEditingId(row.id);
-              setForm({
-                name: row.name,
-                seating_area_id: String(row.seating_area_id),
-              });
-            }}
-            onDelete={() => {
-              if (confirm("Delete this table?")) remove.mutate(row.id);
-            }}
-          />
-        ))}
-      </ul>
+      <ActionTable
+        columns={columns}
+        rows={tables.data ?? []}
+        isLoading={tables.isLoading}
+        error={tables.error}
+        onEdit={(row) => {
+          setEditingId(row.id);
+          setForm({
+            name: row.name,
+            seating_area_id: String(row.seating_area_id),
+          });
+        }}
+        onDelete={setDeleteId}
+      />
+      <ConfirmationModal
+        open={deleteId != null}
+        onOpenChange={(open) => { if (!open) setDeleteId(null); }}
+        title="Delete table?"
+        description="This cannot be undone."
+        confirmLabel="Delete"
+        confirmVariant="destructive"
+        loading={remove.isPending}
+        onConfirm={() => remove.mutate(deleteId)}
+      />
     </div>
   );
 }

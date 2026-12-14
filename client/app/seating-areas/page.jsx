@@ -12,6 +12,7 @@ export default function SeatingAreasPage() {
   return (
     <NameCrud
       title="Seating Areas"
+      description="Indoor, outdoor, smoking, and more."
       queryKey="seating-areas"
       listFn={getSeatingAreas}
       createFn={createSeatingArea}

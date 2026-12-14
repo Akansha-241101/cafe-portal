@@ -2,19 +2,22 @@
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import ConfirmationModal from "@/components/ConfirmationModal";
+import PageHeader from "@/components/PageHeader";
+import NameListCard from "./NameListCard";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { showToast } from "@/lib/showToast";
 
 export default function NameCrud({
-  title,
-  queryKey,
-  listFn,
-  createFn,
-  updateFn,
-  deleteFn,
+  title, description, queryKey, listFn, createFn, updateFn, deleteFn,
 }) {
   const qc = useQueryClient();
   const [name, setName] = useState("");
   const [editingId, setEditingId] = useState(null);
-  const [message, setMessage] = useState("");
+  const [deleteId, setDeleteId] = useState(null);
   const { data = [], isLoading, error } = useQuery({
     queryKey: [queryKey],
     queryFn: listFn,
@@ -25,92 +28,65 @@ export default function NameCrud({
       editingId ? updateFn(editingId, { name }) : createFn({ name }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [queryKey] });
-      setMessage(editingId ? "Updated" : "Added");
+      showToast("success", editingId ? "Updated" : "Added");
       setName("");
       setEditingId(null);
     },
-    onError: () => setMessage("Save failed"),
+    onError: () => showToast("error", "Save failed"),
   });
 
   const remove = useMutation({
     mutationFn: deleteFn,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [queryKey] });
-      setMessage("Deleted");
+      showToast("success", "Deleted");
+      setDeleteId(null);
     },
-    onError: () => setMessage("Delete failed"),
+    onError: () => showToast("error", "Delete failed"),
   });
 
   const onSubmit = (e) => {
     e.preventDefault();
-    if (!name.trim()) return setMessage("Name is required");
+    if (!name.trim()) return showToast("error", "Name is required");
     save.mutate();
   };
 
   return (
-    <div className="rounded-lg bg-white p-6 shadow-md">
-      <h2 className="mb-4 text-xl font-semibold text-gray-800">{title}</h2>
-      {message ? <p className="mb-3 text-sm text-gray-600">{message}</p> : null}
-      <form onSubmit={onSubmit} className="mb-6 flex flex-col gap-3 sm:flex-row">
-        <input
-          className="flex-1 rounded border border-gray-300 px-3 py-2"
-          placeholder="Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-        <button type="submit" className="rounded bg-blue-600 px-4 py-2 text-white">
-          {editingId ? "Update" : "Add"}
-        </button>
-        {editingId ? (
-          <button
-            type="button"
-            className="rounded border px-4 py-2"
-            onClick={() => {
-              setEditingId(null);
-              setName("");
-            }}
-          >
-            Cancel
-          </button>
-        ) : null}
-      </form>
-      {isLoading ? <p>Loading…</p> : null}
-      {error ? <p className="text-red-600">Failed to load</p> : null}
-      {!isLoading && data.length === 0 ? (
-        <p className="text-gray-500">Nothing here yet. Add the first one.</p>
-      ) : null}
-      <ul className="space-y-2">
-        {data.map((row) => (
-          <li
-            key={row.id}
-            className="flex items-center justify-between rounded border border-gray-200 px-3 py-2"
-          >
-            <span>{row.name}</span>
-            <span className="flex gap-2">
-              <button
-                type="button"
-                className="text-blue-700"
-                onClick={() => {
-                  setEditingId(row.id);
-                  setName(row.name);
-                  setMessage("");
-                }}
-              >
-                Edit
-              </button>
-              <button
-                type="button"
-                className="text-red-600"
-                onClick={() => {
-                  if (confirm("Delete this item?")) remove.mutate(row.id);
-                }}
-              >
-                Delete
-              </button>
-            </span>
-          </li>
-        ))}
-      </ul>
+    <div className="space-y-6">
+      <PageHeader heading={title} description={description} />
+      <Card>
+        <CardContent className="pt-6">
+          <form onSubmit={onSubmit} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <div className="flex-1 space-y-2">
+              <Label htmlFor="name">Name</Label>
+              <Input id="name" placeholder="Enter name" value={name} onChange={(e) => setName(e.target.value)} />
+            </div>
+            <div className="flex gap-2">
+              <Button type="submit" disabled={save.isPending}>{editingId ? "Update" : "Add"}</Button>
+              {editingId ? (
+                <Button type="button" variant="outline" onClick={() => { setEditingId(null); setName(""); }}>Cancel</Button>
+              ) : null}
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+      <NameListCard
+        data={data}
+        isLoading={isLoading}
+        error={error}
+        onEdit={(row) => { setEditingId(row.id); setName(row.name); }}
+        onDelete={setDeleteId}
+      />
+      <ConfirmationModal
+        open={deleteId != null}
+        onOpenChange={(open) => { if (!open) setDeleteId(null); }}
+        title="Delete item?"
+        description="This cannot be undone."
+        confirmLabel="Delete"
+        confirmVariant="destructive"
+        loading={remove.isPending}
+        onConfirm={() => remove.mutate(deleteId)}
+      />
     </div>
   );
 }

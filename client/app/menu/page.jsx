@@ -2,18 +2,29 @@
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import ResourceRow from "../components/ResourceRow";
+import ConfirmationModal from "@/components/ConfirmationModal";
+import PageHeader from "@/components/PageHeader";
+import ActionTable from "../components/ActionTable";
+import LinkedResourceForm from "../components/LinkedResourceForm";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { showToast } from "@/lib/showToast";
 import {
   getMenuItems, createMenuItem, updateMenuItem, deleteMenuItem, getCategories,
 } from "../../services";
 
 const empty = { name: "", price: "", category_id: "" };
+const columns = [
+  { key: "name", label: "Item", render: (r) => r.name },
+  { key: "category", label: "Category", render: (r) => r.category_name },
+  { key: "price", label: "Price", render: (r) => `₹${r.price}` },
+];
 
 export default function MenuPage() {
   const qc = useQueryClient();
   const [form, setForm] = useState(empty);
   const [editingId, setEditingId] = useState(null);
-  const [message, setMessage] = useState("");
+  const [deleteId, setDeleteId] = useState(null);
   const items = useQuery({ queryKey: ["menu-items"], queryFn: getMenuItems });
   const categories = useQuery({ queryKey: ["categories"], queryFn: getCategories });
 
@@ -28,90 +39,83 @@ export default function MenuPage() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["menu-items"] });
-      setMessage(editingId ? "Updated" : "Added");
+      showToast("success", editingId ? "Updated" : "Added");
       setForm(empty);
       setEditingId(null);
     },
-    onError: () => setMessage("Save failed"),
+    onError: () => showToast("error", "Save failed"),
   });
 
   const remove = useMutation({
     mutationFn: deleteMenuItem,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["menu-items"] });
-      setMessage("Deleted");
+      showToast("success", "Deleted");
+      setDeleteId(null);
     },
-    onError: () => setMessage("Delete failed"),
+    onError: () => showToast("error", "Delete failed"),
   });
 
   const onSubmit = (e) => {
     e.preventDefault();
     if (!form.name.trim() || !form.price || !form.category_id) {
-      return setMessage("Name, price, and category are required");
+      return showToast("error", "Name, price, and category are required");
     }
     save.mutate();
   };
 
   return (
-    <div className="rounded-lg bg-white p-6 shadow-md">
-      <h2 className="mb-4 text-xl font-semibold text-gray-800">Menu</h2>
-      {message ? <p className="mb-3 text-sm text-gray-600">{message}</p> : null}
-      <form onSubmit={onSubmit} className="mb-6 grid gap-3 sm:grid-cols-2">
-        <input
-          className="rounded border border-gray-300 px-3 py-2"
-          placeholder="Item name"
-          value={form.name}
-          onChange={(e) => setForm({ ...form, name: e.target.value })}
-        />
-        <input
-          className="rounded border border-gray-300 px-3 py-2"
-          placeholder="Price"
-          type="number"
-          min="0"
-          step="0.01"
-          value={form.price}
-          onChange={(e) => setForm({ ...form, price: e.target.value })}
-        />
-        <select
-          className="rounded border border-gray-300 px-3 py-2"
-          value={form.category_id}
-          onChange={(e) => setForm({ ...form, category_id: e.target.value })}
+    <div className="space-y-6">
+      <PageHeader heading="Menu" description="Manage menu items and prices." />
+      <form id="menu-form" onSubmit={onSubmit}>
+        <LinkedResourceForm
+          formId="menu-form"
+          nameLabel="Name"
+          nameValue={form.name}
+          onNameChange={(e) => setForm({ ...form, name: e.target.value })}
+          selectLabel="Category"
+          selectPlaceholder="Select category"
+          selectValue={form.category_id}
+          onSelectChange={(v) => setForm({ ...form, category_id: v })}
+          options={categories.data ?? []}
+          editing={Boolean(editingId)}
+          onCancel={() => { setEditingId(null); setForm(empty); }}
+          pending={save.isPending}
         >
-          <option value="">Select category</option>
-          {(categories.data ?? []).map((c) => (
-            <option key={c.id} value={c.id}>{c.name}</option>
-          ))}
-        </select>
-        <div className="flex gap-2">
-          <button type="submit" className="rounded bg-blue-600 px-4 py-2 text-white">
-            {editingId ? "Update" : "Add"}
-          </button>
-          {editingId ? (
-            <button type="button" className="rounded border px-4 py-2" onClick={() => { setEditingId(null); setForm(empty); }}>Cancel</button>
-          ) : null}
-        </div>
+          <div className="space-y-2">
+            <Label htmlFor="item-price">Price</Label>
+            <Input
+              id="item-price"
+              type="number"
+              min="0"
+              step="0.01"
+              value={form.price}
+              onChange={(e) => setForm({ ...form, price: e.target.value })}
+            />
+          </div>
+        </LinkedResourceForm>
       </form>
-      {items.isLoading ? <p>Loading…</p> : null}
-      {items.error ? <p className="text-red-600">Failed to load</p> : null}
-      <ul className="space-y-2">
-        {(items.data ?? []).map((row) => (
-          <ResourceRow
-            key={row.id}
-            label={`${row.name} — ₹${row.price} (${row.category_name})`}
-            onEdit={() => {
-              setEditingId(row.id);
-              setForm({
-                name: row.name,
-                price: String(row.price),
-                category_id: String(row.category_id),
-              });
-            }}
-            onDelete={() => {
-              if (confirm("Delete this item?")) remove.mutate(row.id);
-            }}
-          />
-        ))}
-      </ul>
+      <ActionTable
+        columns={columns}
+        rows={items.data ?? []}
+        isLoading={items.isLoading}
+        error={items.error}
+        onEdit={(row) => {
+          setEditingId(row.id);
+          setForm({ name: row.name, price: String(row.price), category_id: String(row.category_id) });
+        }}
+        onDelete={setDeleteId}
+      />
+      <ConfirmationModal
+        open={deleteId != null}
+        onOpenChange={(open) => { if (!open) setDeleteId(null); }}
+        title="Delete menu item?"
+        description="This cannot be undone."
+        confirmLabel="Delete"
+        confirmVariant="destructive"
+        loading={remove.isPending}
+        onConfirm={() => remove.mutate(deleteId)}
+      />
     </div>
   );
 }

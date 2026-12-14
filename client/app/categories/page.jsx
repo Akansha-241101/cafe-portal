@@ -12,6 +12,7 @@ export default function CategoriesPage() {
   return (
     <NameCrud
       title="Categories"
+      description="Group menu items by category."
       queryKey="categories"
       listFn={getCategories}
       createFn={createCategory}

@@ -2,12 +2,11 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
+import PageHeader from "@/components/PageHeader";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  getCategories,
-  getMenuItems,
-  getOrders,
-  getSeatingAreas,
-  getTables,
+  getCategories, getMenuItems, getOrders, getSeatingAreas, getTables,
 } from "../services";
 
 export default function DashboardPage() {
@@ -24,43 +23,53 @@ export default function DashboardPage() {
     { label: "Tables", value: tables.data?.length, href: "/tables" },
     { label: "Orders", value: orders.data?.length, href: "/orders" },
   ];
-
   const recent = (orders.data ?? []).slice(0, 5);
 
   return (
-    <div className="rounded-lg bg-white p-6 shadow-md">
-      <h2 className="mb-4 text-xl font-semibold text-gray-800">Dashboard</h2>
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+    <div className="space-y-6">
+      <PageHeader
+        heading="Dashboard"
+        description="Quick counts and recent orders."
+      />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {counts.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            className="rounded border border-gray-200 p-3 hover:bg-gray-50"
-          >
-            <p className="text-sm text-gray-500">{item.label}</p>
-            <p className="text-2xl font-semibold text-gray-800">
-              {item.value ?? "…"}
-            </p>
+          <Link key={item.href} href={item.href}>
+            <Card className="transition-colors hover:bg-muted/40">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-medium text-muted-foreground">
+                  {item.label}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-2xl font-semibold">{item.value ?? "…"}</p>
+              </CardContent>
+            </Card>
           </Link>
         ))}
       </div>
-      <h3 className="mb-2 text-lg font-medium">Recent orders</h3>
-      {orders.isLoading ? <p>Loading…</p> : null}
-      {!orders.isLoading && recent.length === 0 ? (
-        <p className="text-gray-500">No orders yet.</p>
-      ) : null}
-      <ul className="space-y-2">
-        {recent.map((order) => (
-          <li key={order.id} className="flex justify-between text-sm">
-            <span>
-              #{order.id} · table {order.table_id} · {order.status}
-            </span>
-            <Link className="text-blue-700" href={`/orders/${order.id}`}>
-              Bill
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Recent orders</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {orders.isLoading ? (
+            <p className="text-sm text-muted-foreground">Loading…</p>
+          ) : null}
+          {!orders.isLoading && recent.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No orders yet.</p>
+          ) : null}
+          {recent.map((order) => (
+            <div key={order.id} className="flex items-center justify-between text-sm">
+              <span>
+                #{order.id} · table {order.table_id} · {order.status}
+              </span>
+              <Button asChild variant="outline" size="sm">
+                <Link href={`/orders/${order.id}`}>Bill</Link>
+              </Button>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
     </div>
   );
 }

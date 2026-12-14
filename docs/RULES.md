@@ -12,6 +12,7 @@
 - Split before hitting the limit; do not create meaningless files.
 - Ask before adding files only to satisfy the limit when unsure.
 - **Exception:** `server/index.js` may exceed 120 lines because all API routes live in that one file by design.
+- **Exception:** Generated shadcn files under `client/components/ui/` may remain TypeScript (tooling output). App feature code stays JavaScript.
 
 ## Naming Conventions
 | Item | Convention | Example |
