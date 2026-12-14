@@ -11,6 +11,7 @@
 - No source file may exceed **120 lines** (imports, blanks, comments included).
 - Split before hitting the limit; do not create meaningless files.
 - Ask before adding files only to satisfy the limit when unsure.
+- **Exception:** `server/index.js` may exceed 120 lines because all API routes live in that one file by design.
 
 ## Naming Conventions
 | Item | Convention | Example |

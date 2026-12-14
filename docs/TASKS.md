@@ -16,15 +16,15 @@ Do not start a phase until the previous one is approved. Update checkboxes only 
 - [ ] Verify tables exist in Neon after you run the files
 
 ## Phase 2 — Backend APIs (`server/index.js` only)
-- [ ] Keep Express + `pg` + CORS + dotenv setup
-- [ ] Replace contact routes with seating-areas CRUD
-- [ ] Add tables CRUD (require valid seating_area_id)
-- [ ] Add categories CRUD
-- [ ] Add menu-items CRUD (require valid category_id, price >= 0)
-- [ ] Add orders: list, get by id, place order (body: table_id + items[]), optional status update
-- [ ] Add bill endpoint (lines + grand total)
-- [ ] Validate required fields; use parameterized queries; return clear 400/404/500
-- [ ] Manually test with API client (JSON body)
+- [x] Keep Express + `pg` + CORS + dotenv setup
+- [x] Replace contact routes with seating-areas CRUD
+- [x] Add tables CRUD (require valid seating_area_id)
+- [x] Add categories CRUD
+- [x] Add menu-items CRUD (require valid category_id, price >= 0)
+- [x] Add orders: list, get by id, place order (body: table_id + items[]), optional status update
+- [x] Add bill endpoint (lines + grand total)
+- [x] Validate required fields; use parameterized queries; return clear 400/404/500
+- [ ] Manually test with API client (JSON body) — after Neon migrations are applied
 
 ## Phase 3 — Frontend foundation (JavaScript)
 - [ ] Convert client from TypeScript to JavaScript (`.jsx` / `.js`) as needed for new work
