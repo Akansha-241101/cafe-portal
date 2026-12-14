@@ -36,11 +36,11 @@ Do not start a phase until the previous one is approved. Update checkboxes only 
 - [x] Keep styling minimal (existing Tailwind / gray layout style)
 
 ## Phase 4 — Admin CRUD pages
-- [ ] Categories page (list + add/edit/delete) with TanStack Query
-- [ ] Menu items page (list + add/edit/delete, pick category)
-- [ ] Seating areas page (list + add/edit/delete)
-- [ ] Tables page (list + add/edit/delete, pick seating area)
-- [ ] Empty, loading, and error states for each list
+- [x] Categories page (list + add/edit/delete) with TanStack Query
+- [x] Menu items page (list + add/edit/delete, pick category)
+- [x] Seating areas page (list + add/edit/delete)
+- [x] Tables page (list + add/edit/delete, pick seating area)
+- [x] Empty, loading, and error states for each list
 
 ## Phase 5 — Cart, orders, bill
 - [ ] Minimal Zustand cart store (tableId, items, add, qty, remove, clear)
