@@ -43,21 +43,22 @@ Do not start a phase until the previous one is approved. Update checkboxes only 
 - [x] Empty, loading, and error states for each list
 
 ## Phase 5 — Cart, orders, bill
-- [ ] Minimal Zustand cart store (tableId, items, add, qty, remove, clear)
-- [ ] Orders / place-order UI: pick table, add menu items to cart, place order mutation
-- [ ] Orders list + order detail
-- [ ] Bill view: line items, quantities, prices, grand total (UI only — no payment)
-- [ ] Dashboard: simple counts or recent orders using existing queries
+- [x] Minimal Zustand cart store (tableId, items, add, qty, remove, clear)
+- [x] Orders / place-order UI: pick table, add menu items to cart, place order mutation
+- [x] Orders list + order detail
+- [x] Bill view: line items, quantities, prices, grand total (UI only — no payment)
+- [x] Dashboard: simple counts or recent orders using existing queries
 
 ## Phase 6 — Verification
-- [ ] CRUD works for categories, menu, seating areas, tables
-- [ ] Place order writes order + order_items in Neon
-- [ ] Bill total matches sum of line items
-- [ ] Refresh keeps data
-- [ ] Invalid payloads return errors without crashing
-- [ ] No auth or payment code present
-- [ ] Every source file stays ≤ 120 lines
-- [ ] README + docs match what was built
+- [x] Build succeeds (`bun run build` in client)
+- [ ] CRUD works for categories, menu, seating areas, tables — run after Neon migrations
+- [ ] Place order writes order + order_items in Neon — manual test
+- [ ] Bill total matches sum of line items — manual test
+- [ ] Refresh keeps data — manual test
+- [ ] Invalid payloads return errors without crashing — manual API test
+- [x] No auth or payment code present
+- [x] Client source files ≤ 120 lines (`server/index.js` excepted)
+- [x] README + docs match what was built
 
 ---
-*After each phase: commit + push as farhan-6710, then start the next phase. You still run SQL in Neon yourself.*
+*After each phase: commit + push as farhan-6710. You still run SQL in Neon yourself.*

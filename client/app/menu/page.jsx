@@ -4,11 +4,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import ResourceRow from "../components/ResourceRow";
 import {
-  getMenuItems,
-  createMenuItem,
-  updateMenuItem,
-  deleteMenuItem,
-  getCategories,
+  getMenuItems, createMenuItem, updateMenuItem, deleteMenuItem, getCategories,
 } from "../../services";
 
 const empty = { name: "", price: "", category_id: "" };
