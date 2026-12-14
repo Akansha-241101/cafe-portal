@@ -35,8 +35,9 @@ Schema changes live in `migrations/` as simple, clean, minimal `.sql` files. Rev
 
 1. `002_cafe_schema.sql` — cafe tables
 2. `003_drop_contacts.sql` — optional drop of old `contacts`
+3. `004_seed_demo_data.sql` — demo data (5 categories, 3 seating areas, 15 tables, 40 menu items, 10 orders)
 
-The app does not auto-apply migrations.
+The app does not auto-apply migrations. Restart the backend after pulling API changes (`bun run dev` in `server/`).
 
 ## Run locally
 

@@ -24,7 +24,7 @@ export default function LinkedResourceForm({
   children,
 }) {
   return (
-    <Card>
+    <Card className="max-w-2xl">
       <CardContent className="grid gap-3 pt-6 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor={`${formId}-name`}>{nameLabel}</Label>

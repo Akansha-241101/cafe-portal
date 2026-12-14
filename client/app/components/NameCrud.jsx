@@ -54,10 +54,10 @@ export default function NameCrud({
   return (
     <div className="space-y-6">
       <PageHeader heading={title} description={description} />
-      <Card>
+      <Card className="max-w-xl">
         <CardContent className="pt-6">
           <form onSubmit={onSubmit} className="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <div className="flex-1 space-y-2">
+            <div className="w-full max-w-sm space-y-2">
               <Label htmlFor="name">Name</Label>
               <Input id="name" placeholder="Enter name" value={name} onChange={(e) => setName(e.target.value)} />
             </div>

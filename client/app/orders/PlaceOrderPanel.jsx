@@ -36,7 +36,7 @@ export default function PlaceOrderPanel() {
   });
 
   return (
-    <Card>
+    <Card className="max-w-2xl">
       <CardHeader>
         <CardTitle className="text-base">Place order</CardTitle>
       </CardHeader>
@@ -45,7 +45,7 @@ export default function PlaceOrderPanel() {
           value={tableId ? String(tableId) : ""}
           onValueChange={(v) => setTableId(v)}
         >
-          <SelectTrigger className="w-full">
+          <SelectTrigger className="w-full max-w-sm">
             <SelectValue placeholder="Select table" />
           </SelectTrigger>
           <SelectContent>

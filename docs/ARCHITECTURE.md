@@ -191,4 +191,4 @@ Cart (Zustand) → POST /orders → order_items rows → Bill UI
 - Working Contacts CRUD with `fetch` + `useState` in `client/app/`
 - TypeScript files present today — convert to JS during implementation
 - Docs previously said `web/`; actual folder is `client/`
-- `migrations/001_contacts.sql` (old), `002_cafe_schema.sql` (new tables), `003_drop_contacts.sql` (optional drop)
+- Migrations: `002_cafe_schema.sql`, `003_drop_contacts.sql`, `004_seed_demo_data.sql` (you run in Neon)

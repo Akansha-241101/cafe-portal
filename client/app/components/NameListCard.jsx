@@ -18,11 +18,11 @@ export default function NameListCard({
     <Card>
       <CardContent className="pt-6">
         {isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
-        {error ? <p className="text-sm text-destructive">Failed to load</p> : null}
-        {!isLoading && data.length === 0 ? (
+        {error ? <p className="text-sm text-destructive">Failed to load. Is the API running on :4000?</p> : null}
+        {!isLoading && !error && data.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nothing here yet.</p>
         ) : null}
-        {data.length > 0 ? (
+        {!error && data.length > 0 ? (
           <Table>
             <TableHeader>
               <TableRow>

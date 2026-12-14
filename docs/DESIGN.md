@@ -4,10 +4,11 @@
 Follow Digi Carotene SM App shadcn patterns: radix-nova components, Digi teal/orange CSS variables, light/dark themes on `body.dark`.
 
 ## Layout
-- Fixed left **sidebar** (no collapse) with admin nav on desktop
+- Left **sidebar** with Digi-style expand/collapse (persisted); icon-only when collapsed
 - Horizontal compact nav on mobile
-- Header with page title + dark/light toggle
-- Main content uses shadcn `Card`, `Table`, `Button`, `Input`, `Select`, `Dialog`
+- Header: menu toggle + page title + dark/light toggle
+- Main content capped (`max-w-5xl`); forms use `max-w-xl` / `max-w-2xl`
+- Screens use shadcn `Card`, `Table`, `Button`, `Input`, `Select`, `Dialog`
 
 ## Shared UI Patterns
 - Forms: `Label` + `Input` / `Select`
