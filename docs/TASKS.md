@@ -6,13 +6,13 @@ Do not start a phase until the previous one is approved. Update checkboxes only 
 ## Phase 0 — Baseline cleanup (docs done; code pending approval)
 - [x] Review existing Contacts App structure and Coffee Mustache patterns
 - [x] Rewrite docs for new scope (this folder)
-- [ ] Confirm with you: drop `contacts` table vs keep unused; JS migration approach for Next.js
+- [x] Decisions: drop `contacts` via `003_drop_contacts.sql`; convert to JS during Phase 3
 
 ## Phase 1 — Database
-- [ ] Add simple, clean, minimal SQL under `migrations/` for seating_areas, tables, categories, menu_items, orders, order_items
-- [ ] Keep migrations schema-only (no seed/business logic, no auto-runner)
+- [x] Add simple, clean, minimal SQL under `migrations/` for seating_areas, tables, categories, menu_items, orders, order_items
+- [x] Keep migrations schema-only (no seed/business logic, no auto-runner)
 - [ ] You review and execute the SQL in Neon SQL Editor (same DB name)
-- [ ] Decide/remove old `contacts` table via its own small migration file if dropping
+- [x] Decide/remove old `contacts` table via its own small migration file if dropping
 - [ ] Verify tables exist in Neon after you run the files
 
 ## Phase 2 — Backend APIs (`server/index.js` only)
@@ -60,4 +60,4 @@ Do not start a phase until the previous one is approved. Update checkboxes only 
 - [ ] README + docs match what was built
 
 ---
-*Implementation waits for approval after documentation.*
+*After each phase: commit + push as farhan-6710, then start the next phase. You still run SQL in Neon yourself.*

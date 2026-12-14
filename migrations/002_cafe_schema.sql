@@ -1,0 +1,38 @@
+CREATE TABLE seating_areas (
+  id SERIAL PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE tables (
+  id SERIAL PRIMARY KEY,
+  name TEXT NOT NULL,
+  seating_area_id INTEGER NOT NULL REFERENCES seating_areas(id) ON DELETE RESTRICT
+);
+
+CREATE TABLE categories (
+  id SERIAL PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE menu_items (
+  id SERIAL PRIMARY KEY,
+  name TEXT NOT NULL,
+  price NUMERIC(10, 2) NOT NULL CHECK (price >= 0),
+  category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE RESTRICT
+);
+
+CREATE TABLE orders (
+  id SERIAL PRIMARY KEY,
+  table_id INTEGER NOT NULL REFERENCES tables(id) ON DELETE RESTRICT,
+  status TEXT NOT NULL DEFAULT 'open',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE order_items (
+  id SERIAL PRIMARY KEY,
+  order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  menu_item_id INTEGER NOT NULL REFERENCES menu_items(id) ON DELETE RESTRICT,
+  name TEXT NOT NULL,
+  unit_price NUMERIC(10, 2) NOT NULL,
+  quantity INTEGER NOT NULL CHECK (quantity > 0)
+);

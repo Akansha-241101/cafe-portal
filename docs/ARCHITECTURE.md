@@ -106,7 +106,7 @@ CREATE TABLE order_items (
 Notes:
 - Bill total = `SUM(unit_price * quantity)` for an order’s items (computed in API or UI).
 - Snapshot `name` + `unit_price` on `order_items` so later menu edits do not rewrite old bills.
-- Drop or leave unused `contacts` table during DB migration phase (document in TASKS).
+- Drop old `contacts` table with `migrations/003_drop_contacts.sql` (run after `002` if you no longer need it).
 
 ## API Organization
 Keep everything in `server/index.js`. Suggested routes:
@@ -191,4 +191,4 @@ Cart (Zustand) → POST /orders → order_items rows → Bill UI
 - Working Contacts CRUD with `fetch` + `useState` in `client/app/`
 - TypeScript files present today — convert to JS during implementation
 - Docs previously said `web/`; actual folder is `client/`
-- `migrations/001_contacts.sql` exists for the old table
+- `migrations/001_contacts.sql` (old), `002_cafe_schema.sql` (new tables), `003_drop_contacts.sql` (optional drop)
