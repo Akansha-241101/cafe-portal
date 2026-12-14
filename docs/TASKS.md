@@ -1,32 +1,63 @@
 # Tasks Document
 
-## Phase 1 — Frontend
-- [x] Set up Next.js using Bun (`bunx create-next-app@latest web`)
-- [x] Build the one-page Contacts Manager UI in `web/app/page.tsx`
-- [x] Add basic form state and validation
-- [x] Implement the contacts list and edit/delete UI states
+Phased plan to turn the Contacts App into a minimal Coffee Mustache Admin.  
+Do not start a phase until the previous one is approved. Update checkboxes only after real testing.
 
-## Phase 2 — Backend
-- [x] Set up Node.js and Express using Bun (`bun init` in server/)
-- [x] Install required backend packages using Bun (`bun add express pg cors dotenv`)
-- [x] Create the four CRUD API routes (GET, POST, PUT, DELETE /contacts)
-- [x] Add basic validation and error handling
+## Phase 0 — Baseline cleanup (docs done; code pending approval)
+- [x] Review existing Contacts App structure and Coffee Mustache patterns
+- [x] Rewrite docs for new scope (this folder)
+- [ ] Confirm with you: drop `contacts` table vs keep unused; JS migration approach for Next.js
 
-## Phase 3 — Database
-- [x] Create the Neon PostgreSQL database
-- [x] Create the `contacts` table with schema
-- [x] Configure `DATABASE_URL` in `server/.env`
-- [x] Connect Express to Neon using `pg` package
-- [x] Verify database operations work
+## Phase 1 — Database
+- [ ] Add simple, clean, minimal SQL under `migrations/` for seating_areas, tables, categories, menu_items, orders, order_items
+- [ ] Keep migrations schema-only (no seed/business logic, no auto-runner)
+- [ ] You review and execute the SQL in Neon SQL Editor (same DB name)
+- [ ] Decide/remove old `contacts` table via its own small migration file if dropping
+- [ ] Verify tables exist in Neon after you run the files
 
-## Phase 4 — Integration and Testing
-- [x] Connect the frontend to the backend using `fetch()`
-- [x] Test adding contacts
-- [x] Test viewing contacts
-- [x] Test editing contacts
-- [x] Test deleting contacts
-- [x] Test empty inputs and error handling
-- [x] Verify data remains after refreshing the page
+## Phase 2 — Backend APIs (`server/index.js` only)
+- [ ] Keep Express + `pg` + CORS + dotenv setup
+- [ ] Replace contact routes with seating-areas CRUD
+- [ ] Add tables CRUD (require valid seating_area_id)
+- [ ] Add categories CRUD
+- [ ] Add menu-items CRUD (require valid category_id, price >= 0)
+- [ ] Add orders: list, get by id, place order (body: table_id + items[]), optional status update
+- [ ] Add bill endpoint (lines + grand total)
+- [ ] Validate required fields; use parameterized queries; return clear 400/404/500
+- [ ] Manually test with API client (JSON body)
+
+## Phase 3 — Frontend foundation (JavaScript)
+- [ ] Convert client from TypeScript to JavaScript (`.jsx` / `.js`) as needed for new work
+- [ ] Install: `axios`, `@tanstack/react-query`, `zustand`
+- [ ] Add QueryClient provider in layout
+- [ ] Add `constants/API.js` with REQUEST_TYPE + API_URL entries
+- [ ] Add `services/index.js` with plain axios functions (try/catch pattern)
+- [ ] Add simple nav between feature pages
+- [ ] Keep styling minimal (existing Tailwind / gray layout style)
+
+## Phase 4 — Admin CRUD pages
+- [ ] Categories page (list + add/edit/delete) with TanStack Query
+- [ ] Menu items page (list + add/edit/delete, pick category)
+- [ ] Seating areas page (list + add/edit/delete)
+- [ ] Tables page (list + add/edit/delete, pick seating area)
+- [ ] Empty, loading, and error states for each list
+
+## Phase 5 — Cart, orders, bill
+- [ ] Minimal Zustand cart store (tableId, items, add, qty, remove, clear)
+- [ ] Orders / place-order UI: pick table, add menu items to cart, place order mutation
+- [ ] Orders list + order detail
+- [ ] Bill view: line items, quantities, prices, grand total (UI only — no payment)
+- [ ] Dashboard: simple counts or recent orders using existing queries
+
+## Phase 6 — Verification
+- [ ] CRUD works for categories, menu, seating areas, tables
+- [ ] Place order writes order + order_items in Neon
+- [ ] Bill total matches sum of line items
+- [ ] Refresh keeps data
+- [ ] Invalid payloads return errors without crashing
+- [ ] No auth or payment code present
+- [ ] Every source file stays ≤ 120 lines
+- [ ] README + docs match what was built
 
 ---
-*Update checkboxes only when tasks are actually completed and tested.*
+*Implementation waits for approval after documentation.*

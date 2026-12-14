@@ -1,38 +1,45 @@
-# Product Requirements Document (PRD)
+# Product Requirements Document
 
 ## Project Goals
-Build a simple, one-page Contacts Manager that allows users to manage their contacts with basic CRUD operations.
+Transform the existing Contacts App into a minimal **Coffee Mustache Admin** learning app. Waiters can manage menu data, seating, tables, and place/manage orders. Keep the repo, folder name, and Neon database name as Contacts App.
 
 ## Main Features
-1. Add a new contact (name and phone number)
-2. View all saved contacts
-3. Edit an existing contact
-4. Delete a contact
+1. **Dashboard** — simple overview (counts / recent orders)
+2. **Menu categories** — create, edit, delete categories
+3. **Menu management** — create, edit, delete menu items (name, price, category)
+4. **Seating areas** — Indoor, Outdoor, Smoking, etc.
+5. **Tables** — tables belong to a seating area
+6. **Orders** — place and view orders for a table (cart → place order)
+7. **Simple bill** — show line items and total in the UI (no payments)
 
 ## User Stories
-- As a user, I want to add a contact so I can save their information.
-- As a user, I want to see all my contacts in a list so I can find them easily.
-- As a user, I want to edit a contact so I can update their information.
-- As a user, I want to delete a contact so I can remove unwanted entries.
+- As a waiter, I want a dashboard so I can see basic cafe status.
+- As a waiter, I want to manage categories and menu items so I can keep the menu current.
+- As a waiter, I want seating areas and tables so I can organize the floor.
+- As a waiter, I want to build a cart and place an order for a table.
+- As a waiter, I want to view a simple bill for an order/table total.
 
 ## Functional Requirements
-- Input validation for name and phone number (required fields)
-- Display success/error messages for user actions
-- Handle empty contacts list state
-- Data persists in Neon PostgreSQL database
-- Data remains after page refresh
+- CRUD for categories, menu items, seating areas, and tables
+- Place an order with one or more menu items and quantities for a table
+- List/view orders
+- Bill view: item names, quantities, line totals, grand total
+- Basic required-field validation
+- Success/error feedback for user actions
+- Data persists in Neon PostgreSQL and survives refresh
 
-## Project Scope
-- Single-page application
-- No authentication or user accounts
-- No search, filtering, or pagination
-- No contact categories or favorites
+## Out of Scope
+- Authentication, roles, permissions
+- Payments / payment gateways
+- Inventory, accounting, payroll, valet, ads
+- KOT printers, real-time kitchen screens, tips
+- Search, filtering, pagination beyond what is needed for a tiny dataset
+- Complex POS, sessions, multi-cafe, or multi-tenant logic
 
 ## Acceptance Criteria
-- User can add a contact with name and number
-- User can view all contacts in a list
-- User can edit a contact (pre-fills form, shows cancel option)
-- User can delete a contact
-- Empty inputs show validation errors
-- API errors are displayed to user
-- Contacts persist after page reload
+- Waiter can manage categories, menu items, seating areas, and tables
+- Waiter can add items to a cart, place an order for a table, and see that order
+- Bill UI shows correct totals from order items
+- Empty and error states are handled
+- Data remains after page reload
+- No auth and no payment features exist

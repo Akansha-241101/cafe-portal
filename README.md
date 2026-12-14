@@ -1,95 +1,71 @@
-# Contacts Manager
+# Contacts App (Coffee Mustache Admin — learning)
 
-A simple, one-page Contacts Manager built with Next.js, Express, and Neon PostgreSQL.
+Repo/folder/Neon DB name stay **Contacts App**. Product scope is a minimal cafe admin for learning: menu, seating, tables, orders, and a simple bill UI. No auth, no payments.
 
-## Features
-- Add contacts (name and phone number)
-- View all contacts in a list
-- Edit existing contacts
-- Delete contacts
-- Data persists in Neon PostgreSQL
-- Responsive, clean UI
+## Features (planned)
+- Dashboard
+- Menu categories and menu items
+- Seating areas and tables
+- Orders with a simple cart
+- Bill view (totals only)
 
-## Technology Stack
-- **Frontend**: Next.js 14+, React, TypeScript, Tailwind CSS
-- **Backend**: Node.js, Express.js
+## Stack
+- **Frontend**: Next.js App Router, React, JavaScript, Tailwind (minimal)
+- **Data fetching**: TanStack Query + plain axios
+- **Cart**: Zustand (minimal)
+- **Backend**: Express in a single `server/index.js`
 - **Database**: Neon PostgreSQL
-- **Package Manager**: Bun
-- **Runtime**: Bun / Node.js LTS
+- **Package manager**: Bun
+
+## Docs
+See `docs/`:
+- `PRD.md` — product scope
+- `ARCHITECTURE.md` — structure, schema, APIs, data flow
+- `TASKS.md` — phased checklist
+- `RULES.md` — coding rules
+- `DESIGN.md` — UI guidelines
 
 ## Prerequisites
-- Bun installed (`curl -fsSL https://bun.sh/install | bash`)
-- Neon account (free tier at https://neon.tech)
-- VS Code (recommended)
+- Bun
+- Neon account (existing contacts DB is fine)
+- VS Code / Cursor recommended
 
-## Neon Database Setup
-1. Create a Neon project at https://console.neon.tech
-2. Create a database named `contacts_db`
-3. Run this SQL in Neon's SQL Editor:
-   ```sql
-   CREATE TABLE contacts (
-     id SERIAL PRIMARY KEY,
-     name TEXT NOT NULL,
-     number TEXT NOT NULL
-   );
-   ```
-4. Copy the connection string from Neon dashboard
-
-## Environment Variables
-Create `server/.env` with:
+## Environment
+`server/.env`:
 ```env
-DATABASE_URL=your_neon_connection_string_here
+DATABASE_URL=your_neon_connection_string
 ```
 
-## Installation & Running
+## Migrations
+Schema changes live in `migrations/` as simple, clean, minimal `.sql` files. Review each file, then run it yourself in the Neon SQL Editor. The app does not auto-apply migrations.
+
+## Run locally
 
 ### Backend
 ```bash
 cd server
-bun init -y
-bun add express pg cors dotenv
-bun index.js
+bun install
+bun run index.js
 ```
-Runs on http://localhost:4000
+http://localhost:4000
 
 ### Frontend
 ```bash
-cd web
-bunx create-next-app@latest web
-# Select: TypeScript, Tailwind, ESLint, App Router, No src/, No Turbopack
+cd client
+bun install
 bun run dev
 ```
-Runs on http://localhost:3000
+http://localhost:3000
 
-## Project Structure
+## Project structure
 ```
 contacts-app/
-├── docs/                 # Documentation
-│   ├── PRD.md
-│   ├── ARCHITECTURE.md
-│   ├── DESIGN.md
-│   ├── MEMORY.md
-│   ├── RULES.md
-│   ├── TASKS.md
-│   └── SECURITY.md
-├── server/               # Backend
-│   ├── index.js
-│   ├── .env
-│   └── package.json
-├── web/                  # Frontend
-│   ├── app/
-│   │   └── page.tsx
-│   └── package.json
+├── docs/
+├── migrations/
+├── server/          # Express + Neon
+├── client/          # Next.js
 └── README.md
 ```
 
-## API Endpoints
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET    | /contacts | Get all contacts |
-| POST   | /contacts | Create contact |
-| PUT    | /contacts/:id | Update contact |
-| DELETE | /contacts/:id | Delete contact |
-
-## Development
-Use separate terminals for frontend and backend. See `docs/TASKS.md` for implementation phases.
+## Status
+Documentation updated for the admin scope. Contacts CRUD still exists in code until implementation phases in `docs/TASKS.md` are approved and completed.
