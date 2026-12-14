@@ -2,11 +2,11 @@
 
 Repo/folder/Neon DB name stay **Contacts App**. Product scope is a minimal cafe admin for learning: menu, seating, tables, orders, and a simple bill UI. No auth, no payments.
 
-## Features (planned)
-- Dashboard
+## Features
+- Dashboard with counts and recent orders
 - Menu categories and menu items
 - Seating areas and tables
-- Orders with a simple cart
+- Orders with a Zustand cart
 - Bill view (totals only)
 
 ## Stack
@@ -18,17 +18,11 @@ Repo/folder/Neon DB name stay **Contacts App**. Product scope is a minimal cafe 
 - **Package manager**: Bun
 
 ## Docs
-See `docs/`:
-- `PRD.md` — product scope
-- `ARCHITECTURE.md` — structure, schema, APIs, data flow
-- `TASKS.md` — phased checklist
-- `RULES.md` — coding rules
-- `DESIGN.md` — UI guidelines
+See `docs/` (`PRD`, `ARCHITECTURE`, `TASKS`, `RULES`, `DESIGN`).
 
 ## Prerequisites
 - Bun
 - Neon account (existing contacts DB is fine)
-- VS Code / Cursor recommended
 
 ## Environment
 `server/.env`:
@@ -37,7 +31,12 @@ DATABASE_URL=your_neon_connection_string
 ```
 
 ## Migrations
-Schema changes live in `migrations/` as simple, clean, minimal `.sql` files. Review each file, then run it yourself in the Neon SQL Editor. The app does not auto-apply migrations.
+Schema changes live in `migrations/` as simple, clean, minimal `.sql` files. Review each file, then run it yourself in the Neon SQL Editor:
+
+1. `002_cafe_schema.sql` — cafe tables
+2. `003_drop_contacts.sql` — optional drop of old `contacts`
+
+The app does not auto-apply migrations.
 
 ## Run locally
 
@@ -62,10 +61,10 @@ http://localhost:3000
 contacts-app/
 ├── docs/
 ├── migrations/
-├── server/          # Express + Neon
-├── client/          # Next.js
+├── server/          # Express + Neon (all routes in index.js)
+├── client/          # Next.js (JS), constants/, services/, store/
 └── README.md
 ```
 
-## Status
-Documentation updated for the admin scope. Contacts CRUD still exists in code until implementation phases in `docs/TASKS.md` are approved and completed.
+## Main API routes
+`/seating-areas`, `/tables`, `/categories`, `/menu-items`, `/orders`, `/orders/:id/bill`
