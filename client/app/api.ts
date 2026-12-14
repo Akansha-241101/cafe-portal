@@ -1,9 +1,9 @@
 import type { Contact } from "../types";
 
-const API_URL = "http://localhost:4000/contacts";
+const API_URL = "http://localhost:4000";
 
 export async function fetchContacts(): Promise<Contact[]> {
-  const res = await fetch(API_URL);
+  const res = await fetch(`${API_URL}/contacts`);
   if (!res.ok) throw new Error("Failed to fetch contacts");
   return res.json();
 }
@@ -12,7 +12,7 @@ export async function addContact(
   name: string,
   number: string,
 ): Promise<Contact> {
-  const res = await fetch(API_URL, {
+  const res = await fetch(`${API_URL}/contacts`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ name, number }),
@@ -26,7 +26,7 @@ export async function updateContact(
   name: string,
   number: string,
 ): Promise<Contact> {
-  const res = await fetch(`${API_URL}/${id}`, {
+  const res = await fetch(`${API_URL}/contacts/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ name, number }),
@@ -36,6 +36,6 @@ export async function updateContact(
 }
 
 export async function deleteContact(id: number): Promise<void> {
-  const res = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+  const res = await fetch(`${API_URL}/contacts/${id}`, { method: "DELETE" });
   if (!res.ok) throw new Error("Failed to delete contact");
 }
