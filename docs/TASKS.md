@@ -27,13 +27,13 @@ Do not start a phase until the previous one is approved. Update checkboxes only 
 - [ ] Manually test with API client (JSON body) — after Neon migrations are applied
 
 ## Phase 3 — Frontend foundation (JavaScript)
-- [ ] Convert client from TypeScript to JavaScript (`.jsx` / `.js`) as needed for new work
-- [ ] Install: `axios`, `@tanstack/react-query`, `zustand`
-- [ ] Add QueryClient provider in layout
-- [ ] Add `constants/API.js` with REQUEST_TYPE + API_URL entries
-- [ ] Add `services/index.js` with plain axios functions (try/catch pattern)
-- [ ] Add simple nav between feature pages
-- [ ] Keep styling minimal (existing Tailwind / gray layout style)
+- [x] Convert client from TypeScript to JavaScript (`.jsx` / `.js`) as needed for new work
+- [x] Install: `axios`, `@tanstack/react-query`, `zustand`
+- [x] Add QueryClient provider in layout
+- [x] Add `constants/API.js` with REQUEST_TYPE + API_URL entries
+- [x] Add `services/index.js` with plain axios functions (try/catch pattern)
+- [x] Add simple nav between feature pages
+- [x] Keep styling minimal (existing Tailwind / gray layout style)
 
 ## Phase 4 — Admin CRUD pages
 - [ ] Categories page (list + add/edit/delete) with TanStack Query
