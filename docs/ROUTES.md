@@ -1,48 +1,51 @@
 # Phase 1 — Routes Overview (Coffee Mustache Admin)
 
+Frontend base: `http://localhost:3000`
+Backend base: `http://localhost:4000`
+
 ## Frontend routes (7)
 
-| # | Route | File |
-|---|-------|------|
-| 1 | `/` (dashboard) | `client/app/page.tsx` |
-| 2 | `/categories` | `client/app/categories/page.tsx` |
-| 3 | `/menu` | `client/app/menu/page.tsx` |
-| 4 | `/seating-areas` | `client/app/seating-areas/page.tsx` |
-| 5 | `/tables` | `client/app/tables/page.tsx` |
-| 6 | `/orders` | `client/app/orders/page.tsx` |
-| 7 | `/orders/:id` (detail / bill) | `client/app/orders/[id]/page.tsx` |
+| # | URL | File |
+|---|-----|------|
+| 1 | http://localhost:3000/ | `client/app/page.jsx` |
+| 2 | http://localhost:3000/categories | `client/app/categories/page.jsx` |
+| 3 | http://localhost:3000/menu | `client/app/menu/page.jsx` |
+| 4 | http://localhost:3000/seating-areas | `client/app/seating-areas/page.jsx` |
+| 5 | http://localhost:3000/tables | `client/app/tables/page.jsx` |
+| 6 | http://localhost:3000/orders | `client/app/orders/page.jsx` |
+| 7 | http://localhost:3000/orders/:id | `client/app/orders/[id]/page.jsx` |
 
 ## Backend API routes (21) — `server/index.js`
 
 ### Seating areas
-- `GET /seating-areas` — list
-- `POST /seating-areas` — create
-- `PUT /seating-areas/:id` — update
-- `DELETE /seating-areas/:id` — delete
+- http://localhost:4000/seating-areas — list (GET)
+- http://localhost:4000/seating-areas — create (POST)
+- http://localhost:4000/seating-areas/:id — update (PUT)
+- http://localhost:4000/seating-areas/:id — delete (DELETE)
 
 ### Tables
-- `GET /tables` — list
-- `POST /tables` — create (requires valid seating_area_id)
-- `PUT /tables/:id` — update
-- `DELETE /tables/:id` — delete
+- http://localhost:4000/tables — list (GET)
+- http://localhost:4000/tables — create (POST)
+- http://localhost:4000/tables/:id — update (PUT)
+- http://localhost:4000/tables/:id — delete (DELETE)
 
 ### Categories
-- `GET /categories` — list
-- `POST /categories` — create
-- `PUT /categories/:id` — update
-- `DELETE /categories/:id` — delete
+- http://localhost:4000/categories — list (GET)
+- http://localhost:4000/categories — create (POST)
+- http://localhost:4000/categories/:id — update (PUT)
+- http://localhost:4000/categories/:id — delete (DELETE)
 
 ### Menu items
-- `GET /menu-items` — list
-- `POST /menu-items` — create (requires valid category_id, price >= 0)
-- `PUT /menu-items/:id` — update
-- `DELETE /menu-items/:id` — delete
+- http://localhost:4000/menu-items — list (GET)
+- http://localhost:4000/menu-items — create (POST)
+- http://localhost:4000/menu-items/:id — update (PUT)
+- http://localhost:4000/menu-items/:id — delete (DELETE)
 
 ### Orders
-- `GET /orders` — list
-- `GET /orders/:id` — get by id
-- `POST /orders` — place order (body: table_id + items[])
-- `PUT /orders/:id/status` — update status
+- http://localhost:4000/orders — list (GET)
+- http://localhost:4000/orders/:id — get by id (GET)
+- http://localhost:4000/orders — place order (POST)
+- http://localhost:4000/orders/:id/status — update status (PUT)
 
 ### Bill
-- `GET /orders/:id/bill` — line items + grand total
+- http://localhost:4000/orders/:id/bill — line items + grand total (GET)
