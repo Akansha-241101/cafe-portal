@@ -1,6 +1,6 @@
-# Coffee Mustache Admin
+# Cafe Portal
 
-A minimal cafe admin learning app. Waiters manage the menu, seating and tables, take orders through a cart, and view simple bills. There's no auth and no payments, by design. The repo and Neon database keep the old **contacts-app** name.
+A minimal cafe admin learning app. Waiters manage the menu, seating and tables, take orders through a cart, and view simple bills. There's no auth and no payments, by design.
 
 ## Key features
 - Dashboard with counts and recent orders
@@ -20,7 +20,7 @@ A minimal cafe admin learning app. Waiters manage the menu, seating and tables, 
 | Tooling | Bun |
 
 ## Setup
-Prerequisites: [Bun](https://bun.sh) and a Neon database.
+Prerequisites: [Bun](https://bun.sh) and the `cafe-portal` Neon project.
 
 **Backend**
 ```bash
@@ -83,7 +83,7 @@ Tests: none yet (TBD).
 
 ## Project structure
 ```
-contacts-app/
+cafe-portal/
 ├── client/            Next.js app (see docs/ARCHITECTURE.md for folders)
 │   └── brand_manifest.js
 ├── server/index.js    All API routes

@@ -19,6 +19,7 @@ What's done and what's pending. Tick a box only after it has been tested for rea
   - [x] Query keys, routes and storage keys in `constants/`; `formatPrice` and `isActivePath` utils
   - [x] `.claude/settings.json`: blocks reading `.env` files, sandbox on, Stop hook (typecheck, lint, 120-line rule)
   - [x] Verified: lint, typecheck and build pass; every page compared old vs new in a browser (pixel-identical apart from text antialiasing)
+- [x] Renamed the product to **Cafe Portal** (brand manifest, docs, package names, storage keys); repo and Neon project renamed to `cafe-portal` by the owner
 
 ## Pending
 - [ ] Run `002` (and optionally `003`, `004`) in the Neon SQL Editor, then confirm the tables exist

@@ -1,5 +1,5 @@
 {
-  "name": "server",
+  "name": "cafe-portal-server",
   "module": "index.js",
   "type": "module",
   "private": true,

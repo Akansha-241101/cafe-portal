@@ -9,11 +9,11 @@ Browser (Next.js client :3000)
   TanStack Query caches responses · Zustand holds the unsent cart
 ```
 - No auth, no payments (see PRD out-of-scope).
-- The repo, folder and Neon DB keep the old **contacts-app** name; only the product changed.
+- Repo, folder and Neon project are all named `cafe-portal`; brand values come from `client/brand_manifest.js`.
 
 ## Folders
 ```
-contacts-app/
+cafe-portal/
 ├── client/                    Next.js App Router (JavaScript)
 │   ├── app/                   Routes; page-only components sit beside their page
 │   ├── components/            Shared UI: shell, nav, PageHeader, ConfirmationModal

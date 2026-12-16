@@ -3,7 +3,7 @@ import Providers from "./providers";
 import { BRAND } from "@/brand_manifest";
 
 export const metadata = {
-  title: BRAND.appName,
+  title: BRAND.name,
   description: BRAND.description,
 };
 

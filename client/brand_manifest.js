@@ -4,8 +4,7 @@
 // cannot import this file. Change both files together.
 
 export const BRAND = {
-  name: "Coffee Mustache",
-  appName: "Coffee Mustache Admin",
+  name: "Cafe Portal",
   tagline: "TBD",
   description: "Minimal cafe admin learning app",
   audience: "Cafe waiters managing menu, seating, tables and orders",

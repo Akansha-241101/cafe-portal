@@ -1,6 +1,6 @@
-# Coffee Mustache Admin
+# Cafe Portal
 
-Minimal cafe admin learning app (menu, seating, tables, orders, bills). The repo and Neon DB keep the old "contacts-app" name.
+Minimal cafe admin learning app (menu, seating, tables, orders, bills). Repo, folder and Neon project are all named `cafe-portal`.
 
 ## Stack
 - `client/`: Next.js 16 App Router in **JavaScript**, Tailwind 4, shadcn/ui, next-themes, TanStack Query, Zustand, axios

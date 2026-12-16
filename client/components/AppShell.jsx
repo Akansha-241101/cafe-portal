@@ -40,7 +40,7 @@ export default function AppShell({ children }) {
           </Button>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm text-muted-foreground md:hidden">
-              {BRAND.appName}
+              {BRAND.name}
             </p>
             <h1 className="truncate text-lg font-semibold tracking-tight">
               {title}
