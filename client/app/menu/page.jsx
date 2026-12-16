@@ -15,19 +15,33 @@ import { formatPrice } from "@/utils/formatPrice";
 
 const COLUMNS = [
   { key: "name", label: "Item", render: (row) => row.name },
-  { key: "category", label: "Category", className: "hidden sm:table-cell", render: (row) => row.category_name },
-  { key: "price", label: "Price", className: "text-right tabular-nums", render: (row) => formatPrice(row.price) },
+  {
+    key: "category",
+    label: "Category",
+    className: "hidden sm:table-cell",
+    render: (row) => row.category_name,
+  },
+  {
+    key: "price",
+    label: "Price",
+    className: "text-right tabular-nums",
+    render: (row) => formatPrice(row.price),
+  },
 ];
 
 const byCategoryThenName = (a, b) =>
-  a.category_name.localeCompare(b.category_name) || a.name.localeCompare(b.name);
+  a.category_name.localeCompare(b.category_name) ||
+  a.name.localeCompare(b.name);
 
 export default function MenuPage() {
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(null); // {} when adding, the row when editing
   const [deleting, setDeleting] = useState(null);
 
-  const menu = useQuery({ queryKey: QUERY_KEYS.MENU_ITEMS, queryFn: getMenuItems });
+  const menu = useQuery({
+    queryKey: QUERY_KEYS.MENU_ITEMS,
+    queryFn: getMenuItems,
+  });
 
   const remove = useMutation({
     mutationFn: deleteMenuItem,
@@ -37,7 +51,9 @@ export default function MenuPage() {
       setDeleting(null);
     },
     onError: (error) =>
-      toast.error(error.response?.data?.error ?? "Couldn't delete the menu item"),
+      toast.error(
+        error.response?.data?.error ?? "Couldn't delete the menu item",
+      ),
   });
 
   return (
@@ -59,7 +75,9 @@ export default function MenuPage() {
         onEdit={setEditing}
         onDelete={setDeleting}
       />
-      {editing ? <MenuItemForm item={editing} onClose={() => setEditing(null)} /> : null}
+      {editing ? (
+        <MenuItemForm item={editing} onClose={() => setEditing(null)} />
+      ) : null}
       {deleting ? (
         <DeleteDialog
           name={deleting.name}
