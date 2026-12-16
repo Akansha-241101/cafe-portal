@@ -1,6 +1,7 @@
 "use client";
 
 import { Pencil, Trash2 } from "lucide-react";
+import StatusMessage from "@/components/StatusMessage";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -9,48 +10,40 @@ import {
 
 // Card with a list table plus edit/delete actions per row.
 // `columns`: [{ key, label, className?, render: (row) => node }]
+// `list` is the query; `rows` optionally overrides its data (e.g. sorted).
 export default function ActionTable({
-  columns,
-  rows,
-  isLoading,
-  error,
-  onEdit,
-  onDelete,
+  columns, list, rows = list.data ?? [], emptyText, onEdit, onDelete,
 }) {
-  const isEmpty = !isLoading && !error && rows.length === 0;
-
   return (
     <Card>
-      <CardContent className="pt-6">
-        {isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
-        {error ? (
-          <p className="text-sm text-destructive">Failed to load. Is the API running?</p>
+      <CardContent>
+        {list.isLoading ? <StatusMessage text="Loading…" /> : null}
+        {list.error ? (
+          <StatusMessage text="Couldn't load this list." onRetry={list.refetch} />
         ) : null}
-        {isEmpty ? <p className="text-sm text-muted-foreground">Nothing here yet.</p> : null}
-        {!error && rows.length > 0 ? (
+        {list.isSuccess && rows.length === 0 ? <StatusMessage text={emptyText} /> : null}
+        {!list.error && rows.length > 0 ? (
           <Table>
             <TableHeader>
               <TableRow>
                 {columns.map((col) => (
-                  <TableHead key={col.key} className={col.className}>
-                    {col.label}
-                  </TableHead>
+                  <TableHead key={col.key} className={col.className}>{col.label}</TableHead>
                 ))}
-                <TableHead className="w-28 text-right">Actions</TableHead>
+                <TableHead className="w-24 text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {rows.map((row) => (
                 <TableRow key={row.id}>
                   {columns.map((col) => (
-                    <TableCell key={col.key}>{col.render(row)}</TableCell>
+                    <TableCell key={col.key} className={col.className}>{col.render(row)}</TableCell>
                   ))}
                   <TableCell className="text-right">
-                    <Button type="button" variant="ghost" size="icon-sm" aria-label="Edit" onClick={() => onEdit(row)}>
+                    <Button type="button" variant="ghost" size="icon-lg" aria-label={`Edit ${row.name}`} onClick={() => onEdit(row)}>
                       <Pencil aria-hidden="true" />
                     </Button>
-                    <Button type="button" variant="ghost" size="icon-sm" aria-label="Delete" onClick={() => onDelete(row.id)}>
-                      <Trash2 className="text-destructive" aria-hidden="true" />
+                    <Button type="button" variant="ghost" size="icon-lg" aria-label={`Delete ${row.name}`} onClick={() => onDelete(row)}>
+                      <Trash2 aria-hidden="true" />
                     </Button>
                   </TableCell>
                 </TableRow>

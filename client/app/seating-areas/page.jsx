@@ -12,8 +12,9 @@ import {
 export default function SeatingAreasPage() {
   return (
     <NameCrud
-      title="Seating Areas"
-      description="Indoor, outdoor, smoking, and more."
+      title="Seating areas"
+      itemLabel="seating area"
+      description="Parts of the cafe that tables belong to."
       queryKey={QUERY_KEYS.SEATING_AREAS}
       listFn={getSeatingAreas}
       createFn={createSeatingArea}

@@ -20,13 +20,22 @@ What's done and what's pending. Tick a box only after it has been tested for rea
   - [x] `.claude/settings.json`: blocks reading `.env` files, sandbox on, Stop hook (lint, client typecheck, 120-line rule)
   - [x] Verified: lint, typecheck and build pass; every page compared old vs new in a browser (pixel-identical apart from text antialiasing)
 - [x] Renamed the product to **Cafe Portal** (brand manifest, docs, package names, storage keys); repo and Neon project renamed to `cafe-portal` by the owner
+- [x] **UI/UX refactor** around the waiter's journey (no database changes)
+  - [x] Shell: grouped nav, sticky sidebar and header, one title per page
+  - [x] Dashboard: tables by area (free/occupied) and open orders
+  - [x] `/orders/new`: category menu, quantities, running total, goes straight to the bill
+  - [x] Orders split into open and closed; bill shows table name, time, unit prices and "Reopen"
+  - [x] Manage screens: add/edit in a dialog, delete names the record, clearer errors
+  - [x] Verified: lint, typecheck, build; order → bill → close → reopen → close in the browser; mobile, desktop, light and dark
+- [x] API: `table_name` and `total` on `GET /orders`, `table_name` on the bill, `409` for duplicate names and records in use
+- [x] Database tables exist in Neon (the app reads and writes them)
+- [x] Manual test: placing an order writes `orders` + `order_items`
+- [x] Manual test: bill total equals the sum of its line items
+- [x] Manual test: data survives a refresh
 
 ## Pending
-- [ ] Run `002` (and optionally `003`, `004`) in the Neon SQL Editor, then confirm the tables exist
+- [ ] Manual test: delete on each manage screen, including a record that is in use
 - [ ] Manual test against Neon: CRUD for categories, menu, seating areas, tables
-- [ ] Manual test: placing an order writes `orders` + `order_items`
-- [ ] Manual test: bill total equals the sum of its line items
-- [ ] Manual test: data survives a refresh
 - [ ] Manual test: invalid payloads return 400s without crashing the server
 - [ ] Decide on a test runner (test command is TBD; no tests yet)
 - [ ] Fill the `TBD` brand values in `client/brand_manifest.js` (tagline, voice, domain, logo, contact, socials)

@@ -1,10 +1,11 @@
 "use client";
 
-import ConfirmationModal from "@/components/ConfirmationModal";
+import { Plus } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import ActionTable from "./ActionTable";
+import DeleteDialog from "./DeleteDialog";
+import FormDialog from "./FormDialog";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useResourceCrud } from "@/hooks/useResourceCrud";
@@ -15,12 +16,12 @@ const COLUMNS = [{ key: "name", label: "Name", render: (row) => row.name }];
 
 // Full CRUD screen for resources that only have a `name` (categories, seating areas).
 export default function NameCrud({
-  title, description, queryKey, listFn, createFn, updateFn, deleteFn,
+  title, description, itemLabel, queryKey, listFn, createFn, updateFn, deleteFn,
 }) {
   const crud = useResourceCrud({
     queryKey, emptyForm: EMPTY_FORM, listFn, createFn, updateFn, deleteFn,
   });
-  const { form, editingId, save, remove } = crud;
+  const { form, isEditing, save } = crud;
 
   const onSubmit = (e) => {
     e.preventDefault();
@@ -30,46 +31,36 @@ export default function NameCrud({
 
   return (
     <div className="space-y-6">
-      <PageHeader heading={title} description={description} />
-      <Card className="max-w-xl">
-        <CardContent className="pt-6">
-          <form onSubmit={onSubmit} className="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <div className="w-full max-w-sm space-y-2">
-              <Label htmlFor="name">Name</Label>
-              <Input
-                id="name"
-                placeholder="Enter name"
-                value={form.name}
-                onChange={(e) => crud.setForm({ name: e.target.value })}
-              />
-            </div>
-            <div className="flex gap-2">
-              <Button type="submit" disabled={save.isPending}>{editingId ? "Update" : "Add"}</Button>
-              {editingId ? (
-                <Button type="button" variant="outline" onClick={crud.resetForm}>Cancel</Button>
-              ) : null}
-            </div>
-          </form>
-        </CardContent>
-      </Card>
+      <PageHeader
+        heading={title}
+        description={description}
+        actions={
+          <Button type="button" size="lg" onClick={crud.startAdd}>
+            <Plus aria-hidden="true" /> Add {itemLabel}
+          </Button>
+        }
+      />
       <ActionTable
         columns={COLUMNS}
-        rows={crud.list.data ?? []}
-        isLoading={crud.list.isLoading}
-        error={crud.list.error}
+        list={crud.list}
+        emptyText={`Nothing here yet. Add your first ${itemLabel}.`}
         onEdit={(row) => crud.startEdit(row.id, { name: row.name })}
-        onDelete={crud.setDeleteId}
+        onDelete={crud.startDelete}
       />
-      <ConfirmationModal
-        open={crud.deleteId != null}
-        onOpenChange={(open) => { if (!open) crud.setDeleteId(null); }}
-        title="Delete item?"
-        description="This cannot be undone."
-        confirmLabel="Delete"
-        confirmVariant="destructive"
-        loading={remove.isPending}
-        onConfirm={() => remove.mutate(crud.deleteId)}
-      />
+      <FormDialog
+        open={crud.formOpen}
+        onOpenChange={crud.setFormOpen}
+        title={`${isEditing ? "Edit" : "Add"} ${itemLabel}`}
+        submitLabel={isEditing ? "Save" : "Add"}
+        pending={save.isPending}
+        onSubmit={onSubmit}
+      >
+        <div className="space-y-2">
+          <Label htmlFor="name">Name</Label>
+          <Input id="name" value={form.name} onChange={(e) => crud.setForm({ name: e.target.value })} />
+        </div>
+      </FormDialog>
+      <DeleteDialog crud={crud} />
     </div>
   );
 }

@@ -16,10 +16,19 @@ const pool = new pg.Pool({
 });
 
 const nameOk = (v) => Boolean(v?.trim());
+
+// Postgres error codes caused by the request, not by a server fault.
+const DB_CONFLICTS = {
+  23503: "This is still in use, so it can't be deleted.",
+  23505: "That name already exists.",
+};
+
 const wrap =
   (fn) =>
   (req, res) =>
     fn(req, res).catch((err) => {
+      const conflict = DB_CONFLICTS[err.code];
+      if (conflict) return res.status(409).json({ error: conflict });
       console.error(err);
       res.status(500).json({ error: "Internal server error" });
     });
@@ -304,12 +313,16 @@ app.get(
   wrap(async (req, res) => {
     const { table_id } = req.query;
     const params = [];
-    let sql = `SELECT id, table_id, status, created_at FROM orders`;
+    let sql = `SELECT o.id, o.table_id, t.name AS table_name, o.status, o.created_at,
+              (SELECT COALESCE(SUM(i.unit_price * i.quantity), 0)
+               FROM order_items i WHERE i.order_id = o.id) AS total
+       FROM orders o
+       JOIN tables t ON t.id = o.table_id`;
     if (table_id) {
       params.push(table_id);
-      sql += ` WHERE table_id = $1`;
+      sql += ` WHERE o.table_id = $1`;
     }
-    sql += ` ORDER BY id DESC`;
+    sql += ` ORDER BY o.id DESC`;
     const { rows } = await pool.query(sql, params);
     res.json(rows);
   }),
@@ -433,7 +446,10 @@ app.get(
   "/orders/:id/bill",
   wrap(async (req, res) => {
     const order = await pool.query(
-      "SELECT id, table_id, status, created_at FROM orders WHERE id = $1",
+      `SELECT o.id, o.table_id, t.name AS table_name, o.status, o.created_at
+       FROM orders o
+       JOIN tables t ON t.id = o.table_id
+       WHERE o.id = $1`,
       [req.params.id],
     );
     if (!order.rows.length) {

@@ -13,6 +13,7 @@ export default function CategoriesPage() {
   return (
     <NameCrud
       title="Categories"
+      itemLabel="category"
       description="Group menu items by category."
       queryKey={QUERY_KEYS.CATEGORIES}
       listFn={getCategories}

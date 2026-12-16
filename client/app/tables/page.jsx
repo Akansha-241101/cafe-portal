@@ -1,11 +1,14 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import ConfirmationModal from "@/components/ConfirmationModal";
+import { Plus } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import ActionTable from "@/components/crud/ActionTable";
+import DeleteDialog from "@/components/crud/DeleteDialog";
 import LinkedResourceForm from "@/components/crud/LinkedResourceForm";
+import { Button } from "@/components/ui/button";
 import { QUERY_KEYS } from "@/constants/queryKeys";
+import { ROUTES } from "@/constants/routes";
 import { useResourceCrud } from "@/hooks/useResourceCrud";
 import { showToast } from "@/utils/showToast";
 import {
@@ -28,14 +31,14 @@ export default function TablesPage() {
     deleteFn: deleteTable,
   });
   const areas = useQuery({ queryKey: QUERY_KEYS.SEATING_AREAS, queryFn: getSeatingAreas });
-  const { form, setForm, save, remove } = crud;
+  const { form } = crud;
 
   const onSubmit = (e) => {
     e.preventDefault();
     if (!form.name.trim() || !form.seating_area_id) {
       return showToast("error", "Name and seating area are required");
     }
-    save.mutate({
+    crud.save.mutate({
       name: form.name,
       seating_area_id: Number(form.seating_area_id),
     });
@@ -43,46 +46,37 @@ export default function TablesPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader heading="Tables" description="Assign tables to seating areas." />
-      <form id="table-form" onSubmit={onSubmit}>
-        <LinkedResourceForm
-          formId="table-form"
-          nameLabel="Name"
-          nameValue={form.name}
-          onNameChange={(e) => setForm({ ...form, name: e.target.value })}
-          selectLabel="Seating area"
-          selectPlaceholder="Select seating area"
-          selectValue={form.seating_area_id}
-          onSelectChange={(v) => setForm({ ...form, seating_area_id: v })}
-          options={areas.data ?? []}
-          editing={Boolean(crud.editingId)}
-          onCancel={crud.resetForm}
-          pending={save.isPending}
-        />
-      </form>
+      <PageHeader
+        heading="Tables"
+        description="The tables you take orders for."
+        actions={
+          <Button type="button" size="lg" onClick={crud.startAdd}>
+            <Plus aria-hidden="true" /> Add table
+          </Button>
+        }
+      />
       <ActionTable
         columns={COLUMNS}
-        rows={crud.list.data ?? []}
-        isLoading={crud.list.isLoading}
-        error={crud.list.error}
+        list={crud.list}
+        emptyText="Nothing here yet. Add your first table."
         onEdit={(row) =>
           crud.startEdit(row.id, {
             name: row.name,
             seating_area_id: String(row.seating_area_id),
           })
         }
-        onDelete={crud.setDeleteId}
+        onDelete={crud.startDelete}
       />
-      <ConfirmationModal
-        open={crud.deleteId != null}
-        onOpenChange={(open) => { if (!open) crud.setDeleteId(null); }}
-        title="Delete table?"
-        description="This cannot be undone."
-        confirmLabel="Delete"
-        confirmVariant="destructive"
-        loading={remove.isPending}
-        onConfirm={() => remove.mutate(crud.deleteId)}
+      <LinkedResourceForm
+        crud={crud}
+        itemLabel="table"
+        parentKey="seating_area_id"
+        parentLabel="Seating area"
+        parentHref={ROUTES.SEATING_AREAS}
+        parents={areas}
+        onSubmit={onSubmit}
       />
+      <DeleteDialog crud={crud} />
     </div>
   );
 }

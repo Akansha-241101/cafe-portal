@@ -3,86 +3,97 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getBill, updateOrder } from "@/services";
-import { QUERY_KEYS } from "@/constants/queryKeys";
-import { ROUTES } from "@/constants/routes";
-import { formatPrice } from "@/utils/formatPrice";
-import { showToast } from "@/utils/showToast";
+import PageHeader from "@/components/PageHeader";
+import StatusMessage from "@/components/StatusMessage";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
+import { QUERY_KEYS } from "@/constants/queryKeys";
+import { ROUTES } from "@/constants/routes";
+import { getBill, updateOrder } from "@/services";
+import { formatPrice } from "@/utils/formatPrice";
+import { formatTime } from "@/utils/formatTime";
+import { showToast } from "@/utils/showToast";
 
 export default function OrderBill() {
   const { id } = useParams();
-  const qc = useQueryClient();
+  const queryClient = useQueryClient();
   const bill = useQuery({ queryKey: QUERY_KEYS.BILL(id), queryFn: () => getBill(id) });
 
-  const close = useMutation({
-    mutationFn: () => updateOrder(id, { status: "closed" }),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: QUERY_KEYS.BILL(id) });
-      qc.invalidateQueries({ queryKey: QUERY_KEYS.ORDERS });
-      showToast("success", "Order closed");
+  const changeStatus = useMutation({
+    mutationFn: (status) => updateOrder(id, { status }),
+    onSuccess: (order) => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.BILL(id) });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.ORDERS });
+      showToast("success", order.status === "closed" ? "Order closed" : "Order reopened");
     },
-    onError: () => showToast("error", "Failed to close order"),
+    onError: () => showToast("error", "Couldn't update the order. Please try again."),
   });
 
-  if (bill.isLoading) {
-    return <p className="text-sm text-muted-foreground">Loading bill…</p>;
-  }
+  if (bill.isLoading) return <StatusMessage text="Loading bill…" />;
   if (bill.error) {
-    return <p className="text-sm text-destructive">Failed to load bill</p>;
+    return <StatusMessage text="Couldn't load this bill." onRetry={bill.refetch} />;
   }
 
   const { order, items, total } = bill.data;
+  const isOpen = order.status === "open";
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0">
-        <div>
-          <CardTitle>Bill · Order #{order.id}</CardTitle>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Table {order.table_id} · {order.status}
-          </p>
-        </div>
-        <Button asChild variant="outline" size="sm">
-          <Link href={ROUTES.ORDERS}>Back</Link>
-        </Button>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Item</TableHead>
-              <TableHead>Qty</TableHead>
-              <TableHead className="text-right">Line total</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {items.map((row) => (
-              <TableRow key={row.id}>
-                <TableCell>{row.name}</TableCell>
-                <TableCell>{row.quantity}</TableCell>
-                <TableCell className="text-right">
-                  {formatPrice(row.line_total)}
-                </TableCell>
+    <div className="mx-auto max-w-2xl space-y-6">
+      <PageHeader
+        heading={`Bill for ${order.table_name}`}
+        description={`Order #${order.id} · Placed ${formatTime(order.created_at)}`}
+        actions={
+          <Badge variant={isOpen ? "secondary" : "outline"} className="capitalize">
+            {order.status}
+          </Badge>
+        }
+      />
+      <Card>
+        <CardContent className="space-y-4">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Item</TableHead>
+                <TableHead className="text-right">Qty</TableHead>
+                <TableHead className="text-right">Price</TableHead>
+                <TableHead className="text-right">Amount</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-        <Separator />
-        <p className="text-lg font-semibold">
-          Total: {formatPrice(total)}
-        </p>
-        {order.status === "open" ? (
-          <Button type="button" onClick={() => close.mutate()} disabled={close.isPending}>
-            Mark closed
-          </Button>
-        ) : null}
-      </CardContent>
-    </Card>
+            </TableHeader>
+            <TableBody>
+              {items.map((row) => (
+                <TableRow key={row.id}>
+                  <TableCell className="whitespace-normal">{row.name}</TableCell>
+                  <TableCell className="text-right tabular-nums">{row.quantity}</TableCell>
+                  <TableCell className="text-right tabular-nums">{formatPrice(row.unit_price)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{formatPrice(row.line_total)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          <p className="flex justify-between border-t px-2 pt-4 text-xl font-semibold">
+            <span>Total</span>
+            <span className="tabular-nums">{formatPrice(total)}</span>
+          </p>
+        </CardContent>
+      </Card>
+      <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+        <Button asChild variant="outline" size="lg">
+          <Link href={ROUTES.DASHBOARD}>Back to dashboard</Link>
+        </Button>
+        <Button
+          type="button"
+          size="lg"
+          variant={isOpen ? "default" : "outline"}
+          disabled={changeStatus.isPending}
+          onClick={() => changeStatus.mutate(isOpen ? "closed" : "open")}
+        >
+          {isOpen ? "Mark closed" : "Reopen"}
+        </Button>
+      </div>
+    </div>
   );
 }

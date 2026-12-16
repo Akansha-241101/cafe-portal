@@ -16,14 +16,14 @@ Browser (Next.js client :3000)
 cafe-portal/
 ├── client/                    Next.js App Router (JavaScript)
 │   ├── app/                   Routes; page-only components sit beside their page
-│   ├── components/            Shared UI: shell, nav, PageHeader, ConfirmationModal
-│   │   ├── crud/              ActionTable, NameCrud, LinkedResourceForm
+│   ├── components/            Shared UI: shell, nav, PageHeader, StatusMessage, OrdersTable, NewOrderButton, ConfirmationModal
+│   │   ├── crud/              ActionTable, FormDialog, DeleteDialog, NameCrud, LinkedResourceForm
 │   │   └── ui/                Generated shadcn/ui (TypeScript, not hand-edited)
 │   ├── hooks/                 useResourceCrud, useSidebarCollapsed
 │   ├── services/              One axios function per endpoint, re-exported by index.js
 │   ├── store/                 useCartStore (Zustand)
 │   ├── constants/             API.js, routes, queryKeys, nav, storageKeys
-│   ├── utils/                 showToast, formatPrice, isActivePath
+│   ├── utils/                 showToast, formatPrice, formatTime, isActivePath
 │   ├── lib/utils.ts           shadcn `cn` helper
 │   └── brand_manifest.js      Brand values (source of truth)
 ├── server/index.js            Every API route in one file
@@ -35,18 +35,19 @@ cafe-portal/
 1. **Reads:** a page calls `useQuery` with a key from `constants/queryKeys.js` and a function from `services/`.
 2. **Writes:** `useMutation` calls a service, then invalidates the matching query key. Categories, seating areas, menu items and tables share this via `hooks/useResourceCrud.js`.
 3. **API calls:** every service follows one pattern: `axios({ url: API_URL.X.url, method: API_URL.X.type, data })`. Add an endpoint by adding an `API_URL` entry, then a service function.
-4. **Cart:** `store/useCartStore.js` keeps `{ tableId, items[] }` until "Place order" sends `POST /orders`, then clears.
+4. **Cart:** `store/useCartStore.js` keeps `{ tableId, items[] }` until "Place order" sends `POST /orders`, then clears. Tapping a free table on the dashboard sets `tableId` before opening `/orders/new`.
 5. **UI preferences:** theme (next-themes) and sidebar state are stored in `localStorage` under the keys in `constants/storageKeys.js`. Nothing sensitive is stored in the browser.
 
 ## Pages
 | URL | File |
 |---|---|
-| `/` | `app/page.jsx` (dashboard: counts and recent orders) |
+| `/` | `app/page.jsx` (dashboard: free/occupied tables and open orders, + `TableGrid.jsx`) |
 | `/categories` | `app/categories/page.jsx` |
 | `/menu` | `app/menu/page.jsx` |
 | `/seating-areas` | `app/seating-areas/page.jsx` |
 | `/tables` | `app/tables/page.jsx` |
-| `/orders` | `app/orders/page.jsx` (+ `PlaceOrderPanel.jsx`) |
+| `/orders` | `app/orders/page.jsx` (open and closed lists) |
+| `/orders/new` | `app/orders/new/page.jsx` (+ `MenuPicker.jsx`, `Cart.jsx`, `CartItem.jsx`) |
 | `/orders/:id` | `app/orders/[id]/page.jsx` (bill, + `OrderBill.jsx`) |
 
 ## API (`server/index.js`)
@@ -60,13 +61,13 @@ cafe-portal/
 | PUT, DELETE | `/categories/:id` | `{ name }` | |
 | GET, POST | `/menu-items` | `{ name, price, category_id }` | price ≥ 0; list joins `category_name` |
 | PUT, DELETE | `/menu-items/:id` | `{ name, price, category_id }` | |
-| GET | `/orders` | `?table_id=` optional | newest first |
+| GET | `/orders` | `?table_id=` optional | newest first; includes `table_name` and `total` |
 | GET | `/orders/:id` | | order + `items` |
 | POST | `/orders` | `{ table_id, items: [{ menu_item_id, quantity }] }` | one transaction |
 | PATCH | `/orders/:id` | `{ status: "open" \| "closed" }` | |
-| GET | `/orders/:id/bill` | | `{ order, items (with line_total), total }` |
+| GET | `/orders/:id/bill` | | `{ order (with table_name), items (with line_total), total }` |
 
-Errors: `400` invalid body, `404` not found, `500` with a generic message (details only in the server log).
+Errors: `400` invalid body, `404` not found, `409` record in use or duplicate name, `500` with a generic message (details only in the server log).
 
 ## Data
 - Schema source of truth: [`migrations/002_cafe_schema.sql`](../migrations/002_cafe_schema.sql). Demo data: `004_seed_demo_data.sql`.

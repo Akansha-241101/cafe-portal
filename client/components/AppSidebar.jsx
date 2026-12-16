@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Coffee } from "lucide-react";
 import { BRAND } from "@/brand_manifest";
-import { NAV_ITEMS } from "@/constants/nav";
+import { NAV_GROUPS } from "@/constants/nav";
+import { ROUTES } from "@/constants/routes";
 import { cn } from "@/lib/utils";
 import { isActivePath } from "@/utils/isActivePath";
 
@@ -14,51 +15,51 @@ export default function AppSidebar({ collapsed }) {
   return (
     <aside
       className={cn(
-        "hidden h-screen shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] duration-300 md:flex",
-        collapsed ? "w-20" : "w-64",
+        "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] duration-300 md:flex",
+        collapsed ? "w-20" : "w-60",
       )}
     >
-      <div
+      <Link
+        href={ROUTES.DASHBOARD}
+        aria-label={BRAND.name}
         className={cn(
-          "flex h-16 items-center border-b border-sidebar-border",
-          collapsed ? "justify-center px-2" : "gap-2 px-5",
+          "flex h-14 shrink-0 items-center gap-2 border-b border-sidebar-border",
+          collapsed ? "justify-center" : "px-5",
         )}
       >
         <Coffee className="size-5 shrink-0 text-primary" aria-hidden="true" />
-        {!collapsed ? (
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">{BRAND.name}</p>
-            <p className="truncate text-xs text-muted-foreground">Admin</p>
+        {!collapsed ? <span className="truncate font-semibold">{BRAND.name}</span> : null}
+      </Link>
+      <nav aria-label="Main" className="flex flex-1 flex-col gap-6 overflow-y-auto p-3">
+        {NAV_GROUPS.map((group) => (
+          <div key={group.label} className="flex flex-col gap-1">
+            <p className={cn("px-3 pb-1 text-xs text-muted-foreground", collapsed && "sr-only")}>
+              {group.label}
+            </p>
+            {group.items.map((item) => {
+              const Icon = item.icon;
+              const active = isActivePath(pathname, item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  title={collapsed ? item.label : undefined}
+                  className={cn(
+                    "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                    collapsed && "justify-center",
+                    active
+                      ? "bg-secondary text-secondary-foreground"
+                      : "text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                  )}
+                >
+                  <Icon className="size-4 shrink-0" aria-hidden="true" />
+                  <span className={cn("truncate", collapsed && "sr-only")}>{item.label}</span>
+                </Link>
+              );
+            })}
           </div>
-        ) : null}
-      </div>
-      <nav className={cn("flex flex-1 flex-col gap-1.5", collapsed ? "p-3" : "p-4")}>
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const active = isActivePath(pathname, item.href);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={active ? "page" : undefined}
-              title={collapsed ? item.label : undefined}
-              className={cn(
-                "relative flex items-center rounded-2xl text-sm font-medium transition",
-                collapsed ? "justify-center px-3 py-3" : "gap-3 px-4 py-2.5",
-                active
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-sidebar-foreground/75 hover:bg-secondary hover:text-secondary-foreground",
-              )}
-            >
-              <Icon className="size-4 shrink-0" aria-hidden="true" />
-              {collapsed ? (
-                <span className="sr-only">{item.label}</span>
-              ) : (
-                <span className="min-w-0 flex-1 truncate">{item.label}</span>
-              )}
-            </Link>
-          );
-        })}
+        ))}
       </nav>
     </aside>
   );

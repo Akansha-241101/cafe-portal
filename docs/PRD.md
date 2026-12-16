@@ -6,16 +6,16 @@ What the app must do and what it must not. Progress is tracked in [TASKS.md](TAS
 **Cafe Portal**: a minimal cafe admin learning app. Waiters manage menu data, seating and tables, and place and manage orders.
 
 ## Main Features
-1. **Dashboard** — simple overview (counts / recent orders)
+1. **Dashboard** — which tables are free or occupied, and every open order
 2. **Menu categories** — create, edit, delete categories
 3. **Menu management** — create, edit, delete menu items (name, price, category)
 4. **Seating areas** — Indoor, Outdoor, Smoking, etc.
 5. **Tables** — tables belong to a seating area
-6. **Orders** — place and view orders for a table (cart → place order)
+6. **Orders** — place and view orders for a table (pick table → add items → place order → bill)
 7. **Simple bill** — show line items and total in the UI (no payments)
 
 ## User Stories
-- As a waiter, I want a dashboard so I can see basic cafe status.
+- As a waiter, I want a dashboard so I can see free tables and open orders at a glance.
 - As a waiter, I want to manage categories and menu items so I can keep the menu current.
 - As a waiter, I want seating areas and tables so I can organize the floor.
 - As a waiter, I want to build a cart and place an order for a table.
