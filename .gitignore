@@ -1,0 +1,5 @@
+# Secrets (each app also has its own .gitignore)
+.env
+.env.local
+# Personal Claude Code overrides
+.claude/settings.local.json

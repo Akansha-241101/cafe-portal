@@ -1,7 +1,9 @@
-# Product Requirements Document
+# Product Requirements (scope)
+
+What the app must do and what it must not. Progress is tracked in [TASKS.md](TASKS.md); brand and audience details are in [`client/brand_manifest.js`](../client/brand_manifest.js).
 
 ## Project Goals
-Transform the existing Contacts App into a minimal **Coffee Mustache Admin** learning app. Waiters can manage menu data, seating, tables, and place/manage orders. Keep the repo, folder name, and Neon database name as Contacts App.
+A minimal **Coffee Mustache Admin** learning app, built from the old Contacts App. Waiters manage menu data, seating and tables, and place and manage orders. The repo, folder and Neon database keep the Contacts App name.
 
 ## Main Features
 1. **Dashboard** — simple overview (counts / recent orders)

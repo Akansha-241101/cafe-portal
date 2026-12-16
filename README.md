@@ -1,71 +1,102 @@
-# Contacts App (Coffee Mustache Admin — learning)
+# Coffee Mustache Admin
 
-Repo/folder/Neon DB name stay **Contacts App**. Product scope is a minimal cafe admin for learning: menu, seating, tables, orders, and a simple bill UI. No auth, no payments.
+A minimal cafe admin learning app. Waiters manage the menu, seating and tables, take orders through a cart, and view simple bills. There's no auth and no payments, by design. The repo and Neon database keep the old **contacts-app** name.
 
-## Features
+## Key features
 - Dashboard with counts and recent orders
-- Menu categories and menu items
+- Menu categories and menu items (with prices)
 - Seating areas and tables
-- Orders with a Zustand cart
-- Bill view (totals only)
+- Cart → place order for a table → orders list
+- Bill per order (line totals and grand total), with "Mark closed"
+- Light and dark themes, collapsible sidebar, mobile nav
 
 ## Stack
-- **Frontend**: Next.js App Router, React, JavaScript, Tailwind (minimal)
-- **Data fetching**: TanStack Query + plain axios
-- **Cart**: Zustand (minimal)
-- **Backend**: Express in a single `server/index.js`
-- **Database**: Neon PostgreSQL
-- **Package manager**: Bun
+| Part | Tech |
+|---|---|
+| Frontend | Next.js 16 App Router (JavaScript), Tailwind CSS 4, shadcn/ui, next-themes |
+| Data | TanStack Query + axios; Zustand for the cart |
+| Backend | Express 5, all routes in `server/index.js` |
+| Database | Neon PostgreSQL via `pg` |
+| Tooling | Bun |
 
-## Docs
-See `docs/` (`PRD`, `ARCHITECTURE`, `TASKS`, `RULES`, `DESIGN`).
+## Setup
+Prerequisites: [Bun](https://bun.sh) and a Neon database.
 
-## Prerequisites
-- Bun
-- Neon account (existing contacts DB is fine)
-
-## Environment
-`server/.env`:
-```env
-DATABASE_URL=your_neon_connection_string
-```
-
-## Migrations
-Schema changes live in `migrations/` as simple, clean, minimal `.sql` files. Review each file, then run it yourself in the Neon SQL Editor:
-
-1. `002_cafe_schema.sql` — cafe tables
-2. `003_drop_contacts.sql` — optional drop of old `contacts`
-3. `004_seed_demo_data.sql` — demo data (5 categories, 3 seating areas, 15 tables, 40 menu items, 10 orders)
-
-The app does not auto-apply migrations. Restart the backend after pulling API changes (`bun run dev` in `server/`).
-
-## Run locally
-
-### Backend
+**Backend**
 ```bash
 cd server
-bun install
-bun run index.js
 ```
-http://localhost:4000
-
-### Frontend
 ```bash
-cd client
 bun install
+```
+```bash
+cp .env.example .env.local
+```
+Fill in `DATABASE_URL` in `server/.env.local`, then start the API on http://localhost:4000:
+```bash
 bun run dev
 ```
-http://localhost:3000
+
+**Frontend** (in a second terminal)
+```bash
+cd client
+```
+```bash
+bun install
+```
+```bash
+cp .env.example .env.local
+```
+```bash
+bun run dev
+```
+Open http://localhost:3000.
+
+## Environment variables
+| Name | File | Purpose | Where to get it |
+|---|---|---|---|
+| `DATABASE_URL` | `server/.env.local` | Postgres connection string (required) | Neon console → your project → Connection string |
+| `PORT` | `server/.env.local` | API port (default `4000`) | Your choice |
+| `CLIENT_ORIGIN` | `server/.env.local` | Origin allowed by CORS (default `http://localhost:3000`) | URL where the client runs |
+| `NEXT_PUBLIC_API_URL` | `client/.env.local` | API base URL used by the browser (default `http://localhost:4000`) | URL where the server runs |
+
+Only `NEXT_PUBLIC_*` values reach the browser. An existing `server/.env` still works; Bun loads both files.
+
+## Database and migrations
+SQL files in `migrations/` are run **by hand** in the Neon SQL Editor, in order. The app never runs them.
+1. `002_cafe_schema.sql`: cafe tables
+2. `003_drop_contacts.sql`: optional, drops the old `contacts` table
+3. `004_seed_demo_data.sql`: optional demo data (on empty tables only)
+
+A schema change means a new numbered file; restart the backend after pulling API changes.
+
+## Commands
+| Command | client/ | server/ |
+|---|---|---|
+| `bun run dev` | Dev server on :3000 | API with watch on :4000 |
+| `bun run build` | Production build | none |
+| `bun run start` | Serve the build | Run the API |
+| `bun run lint` | ESLint | none |
+| `bun run typecheck` | `tsc --noEmit` | `bun check` |
+
+Tests: none yet (TBD).
 
 ## Project structure
 ```
 contacts-app/
-├── docs/
-├── migrations/
-├── server/          # Express + Neon (all routes in index.js)
-├── client/          # Next.js (JS), constants/, services/, store/
-└── README.md
+├── client/            Next.js app (see docs/ARCHITECTURE.md for folders)
+│   └── brand_manifest.js
+├── server/index.js    All API routes
+├── migrations/        Hand-run SQL
+├── docs/              PRD, architecture, design, rules, tasks
+├── .claude/           Agent settings and the Stop hook
+└── CLAUDE.md          Agent instructions
 ```
 
-## Main API routes
-`/seating-areas`, `/tables`, `/categories`, `/menu-items`, `/orders`, `/orders/:id/bill`
+## Docs
+- Brand values: [`client/brand_manifest.js`](client/brand_manifest.js)
+- Scope: [docs/PRD.md](docs/PRD.md)
+- Architecture, API routes, decisions: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- Design system: [docs/DESIGN.md](docs/DESIGN.md)
+- Coding rules: [docs/RULES.md](docs/RULES.md)
+- Progress: [docs/TASKS.md](docs/TASKS.md)

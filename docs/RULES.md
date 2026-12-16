@@ -1,80 +1,25 @@
-# Rules Document
+# Rules
 
-## Core Principles
-- Write clean, pragmatic, beginner-friendly code.
-- One clear responsibility per function, component, and module.
-- Prefer simple, explicit logic. Some duplication is fine.
-- Avoid overengineering, extra layers, and premature abstraction.
-- Follow KISS, YAGNI, and Occam’s razor.
+Standards for every agent and developer on this project.
 
-## Strict File-Size Rule
-- No source file may exceed **120 lines** (imports, blanks, comments included).
-- Split before hitting the limit; do not create meaningless files.
-- Ask before adding files only to satisfy the limit when unsure.
-- **Exception:** `server/index.js` may exceed 120 lines because all API routes live in that one file by design.
-- **Exception:** Generated shadcn files under `client/components/ui/` may remain TypeScript (tooling output). App feature code stays JavaScript.
+- **Simple first.** Write the simplest clear solution that is correct and production-ready, readable by a beginner. Add abstractions, helpers, custom hooks, layers or dependencies only when something genuinely needs them. Repetition is fine when it reads better.
 
-## Naming Conventions
-| Item | Convention | Example |
-|------|------------|---------|
-| Constants | SCREAMING_SNAKE_CASE | API_URL |
-| Components | PascalCase | MenuItemForm |
-| Variables / functions | camelCase | placeOrder |
-| Utility / hook files | kebab-case or descriptive camelCase | useCartStore.js |
+- **Small, focused files.** Source files stay under 120 lines, split by real responsibility rather than to hit the number. Exempt: generated shadcn files in `client/components/ui/`, and `server/index.js`, which holds every API route by design.
 
-## Architecture
-- Frontend in `client/`, backend in `server/`.
-- **All backend routes stay in `server/index.js`.**
-- Frontend: `constants/API.js`, `services/index.js`, optional `hooks/`, `store/` for cart only.
-- Use TanStack Query for server data; Zustand only for cart.
-- Use plain `axios` with the `API_URL` + try/catch service pattern (no `axiosInstance`, no tokens).
-- Do not add backend controllers, repositories, or auth.
+- **Predictable structure.** Client code lives in `app/`, `components/`, `hooks/`, `services/`, `store/`, `utils/` and `constants/`. Code used by one page stays beside that page. Components are PascalCase, functions and hooks camelCase, constants SCREAMING_SNAKE_CASE.
 
-## Language
-- **JavaScript only** for app code going forward.
-- Do not introduce TypeScript types, interfaces, or new `.ts`/`.tsx` files.
-- Convert touched TypeScript files to JS when implementing features.
+- **One source of truth.**
+  - Brand values: `client/brand_manifest.js` (colours and fonts mirrored in `app/globals.css`).
+  - API URLs and methods: `constants/API.js`, called only from `services/` with the existing axios pattern.
+  - Routes and query keys: `constants/`. Styling: `globals.css` tokens, no hard-coded colours.
+  - Environment values: env vars. Only `NEXT_PUBLIC_*` values reach the browser; `DATABASE_URL` stays in `server/`.
 
-## Configuration
-- `DATABASE_URL` only in `server/.env` (never in frontend).
-- Backend URL: `http://localhost:4000`.
-- Frontend: `http://localhost:3000`.
-- Neon remains the database; do not rename the Neon project/DB for branding.
+- **Considered UI.** Mobile-first, light and dark themes, shadcn/ui components throughout (a shadcn `Select`, never a native `<select>`), accessible, respects reduced motion. Loading, empty, error and disabled states are all handled.
 
-## Migrations
-- Store every schema change as simple, clean, minimal SQL in `migrations/`.
-- Keep files short and readable; schema-only (no app business logic).
-- Do not add a migration runner or execute SQL against Neon from the app/agent.
-- You run each migration yourself in the Neon SQL Editor after reviewing it.
+- **Strict data shapes.** The app is JavaScript by decision, so be explicit instead: use API field names exactly as `server/index.js` returns them, convert form values with `Number()` or `String()` before sending, and validate every request body on the server. No new `.ts` files outside `components/ui/`.
 
-## UI Standards
-- Follow `DESIGN.md`.
-- Simple, clean, responsive admin screens.
-- Clear labels, empty/loading/error/success feedback.
-- No heavy animations or design-system sprawl.
+- **Secure by default.** Parameterized SQL only, server-side validation, no raw database errors in responses, CORS limited to `CLIENT_ORIGIN`. There is no auth yet (out of scope). When it arrives, sensitive actions are authorized on the server by user id and role, never by email or UI alone, and sessions live in the provider's cookies, not `localStorage`.
 
-## Security (minimal)
-- Never commit real credentials; keep `.env` gitignored.
-- Validate mutating request bodies on the server.
-- Use parameterized SQL only.
-- CORS limited to the local frontend origin.
-- No authentication by design — not production-ready for sensitive data.
-- Do not expose raw DB errors to the client.
+- **Stay in scope.** Build only what `docs/PRD.md` covers. Check the impact before anything destructive. Schema changes are new files in `migrations/`, run by the owner.
 
-## Scope Guardrails
-- Allowed: dashboard, categories, menu, seating areas, tables, orders, simple bill UI.
-- Forbidden: auth/roles, payments, inventory, accounting, printers, multi-cafe complexity.
-- Do not copy the full Coffee Mustache Admin app; reuse only the agreed patterns.
-- Do not claim something works until implemented and tested.
-
-## Documentation and Workflow
-- Read `PRD.md`, `ARCHITECTURE.md`, and this file before changing direction.
-- Work in small steps; keep the app runnable.
-- Keep `TASKS.md` and README accurate.
-- After each implementation step: show changed code, explain simply, say how to test, wait for approval.
-
-## Definition of Done
-- Scoped admin features work end-to-end against Neon.
-- Bill UI shows correct totals.
-- Single backend file; JS frontend; TanStack Query + minimal Zustand cart.
-- Files ≤ 120 lines; docs match reality; no auth/payment extras.
+- **Done means verified.** Lint, typecheck and build pass (tests too, once they exist), you have seen the actual result running, and `docs/` and `docs/TASKS.md` match the code.
