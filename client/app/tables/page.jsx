@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { Plus } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import ActionTable from "@/components/crud/ActionTable";
@@ -10,7 +11,6 @@ import { Button } from "@/components/ui/button";
 import { QUERY_KEYS } from "@/constants/queryKeys";
 import { ROUTES } from "@/constants/routes";
 import { useResourceCrud } from "@/hooks/useResourceCrud";
-import { showToast } from "@/utils/showToast";
 import {
   getTables, createTable, updateTable, deleteTable, getSeatingAreas,
 } from "@/services";
@@ -36,7 +36,7 @@ export default function TablesPage() {
   const onSubmit = (e) => {
     e.preventDefault();
     if (!form.name.trim() || !form.seating_area_id) {
-      return showToast("error", "Name and seating area are required");
+      return toast.error("Name and seating area are required");
     }
     crud.save.mutate({
       name: form.name,

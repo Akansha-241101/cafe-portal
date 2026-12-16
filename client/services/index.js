@@ -24,7 +24,6 @@ export {
 } from "./menuItems";
 export {
   getOrders,
-  getOrder,
   createOrder,
   updateOrder,
   getBill,

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import CartItem from "./CartItem";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,7 +15,6 @@ import { ROUTES } from "@/constants/routes";
 import { createOrder, getTables } from "@/services";
 import { useCartStore } from "@/store/useCartStore";
 import { formatPrice } from "@/utils/formatPrice";
-import { showToast } from "@/utils/showToast";
 
 export default function Cart() {
   const router = useRouter();
@@ -35,14 +35,14 @@ export default function Cart() {
     onSuccess: (order) => {
       clear();
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.ORDERS });
-      showToast("success", "Order placed");
+      toast.success("Order placed");
       router.push(ROUTES.ORDER_BILL(order.id));
     },
-    onError: () => showToast("error", "Couldn't place the order. Please try again."),
+    onError: () => toast.error("Couldn't place the order. Please try again."),
   });
 
   return (
-    <Card className="lg:sticky lg:top-20">
+    <Card className="lg:sticky lg:top-22">
       <CardHeader>
         <CardTitle><h2>Order</h2></CardTitle>
       </CardHeader>

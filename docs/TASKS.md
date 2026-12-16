@@ -27,6 +27,8 @@ What's done and what's pending. Tick a box only after it has been tested for rea
   - [x] Orders split into open and closed; bill shows table name, time, unit prices and "Reopen"
   - [x] Manage screens: add/edit in a dialog, delete names the record, clearer errors
   - [x] Verified: lint, typecheck, build; order → bill → close → reopen → close in the browser; mobile, desktop, light and dark
+- [x] Mobile navigation opens in a shadcn `Sheet`, sharing its content with the desktop sidebar
+- [x] Simplified the client: removed `Suspense` wrappers and the Next flags that required them, rethrow-only `try/catch` in services, and single-use wrappers (`showToast`, `ConfirmationModal`, `isActivePath`, `useSidebarCollapsed`)
 - [x] API: `table_name` and `total` on `GET /orders`, `table_name` on the bill, `409` for duplicate names and records in use
 - [x] Database tables exist in Neon (the app reads and writes them)
 - [x] Manual test: placing an order writes `orders` + `order_items`

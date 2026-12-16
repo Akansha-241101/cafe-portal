@@ -6,7 +6,7 @@ How the app fits together. Scope lives in [PRD.md](PRD.md), UI in [DESIGN.md](DE
 ```
 Browser (Next.js client :3000)
   page → hook → services/*.js (axios + constants/API.js) ──HTTP/JSON──▶ Express server/index.js (:4000) ──pg──▶ Neon Postgres
-  TanStack Query caches responses · Zustand holds the unsent cart
+  TanStack Query caches responses · Zustand holds the unsent cart and sidebar state
 ```
 - No auth, no payments (see PRD out-of-scope).
 - Repo, folder and Neon project are all named `cafe-portal`; brand values come from `client/brand_manifest.js`.
@@ -16,14 +16,14 @@ Browser (Next.js client :3000)
 cafe-portal/
 ├── client/                    Next.js App Router (JavaScript)
 │   ├── app/                   Routes; page-only components sit beside their page
-│   ├── components/            Shared UI: shell, nav, PageHeader, StatusMessage, OrdersTable, NewOrderButton, ConfirmationModal
+│   ├── components/            Shared UI: shell, nav, PageHeader, StatusMessage, OrdersTable, NewOrderButton
 │   │   ├── crud/              ActionTable, FormDialog, DeleteDialog, NameCrud, LinkedResourceForm
 │   │   └── ui/                Generated shadcn/ui (TypeScript, not hand-edited)
-│   ├── hooks/                 useResourceCrud, useSidebarCollapsed
+│   ├── hooks/                 useResourceCrud
 │   ├── services/              One axios function per endpoint, re-exported by index.js
-│   ├── store/                 useCartStore (Zustand)
+│   ├── store/                 useCartStore, useSidebarStore (Zustand)
 │   ├── constants/             API.js, routes, queryKeys, nav, storageKeys
-│   ├── utils/                 showToast, formatPrice, formatTime, isActivePath
+│   ├── utils/                 formatPrice, formatTime
 │   ├── lib/utils.ts           shadcn `cn` helper
 │   └── brand_manifest.js      Brand values (source of truth)
 ├── server/index.js            Every API route in one file
@@ -48,7 +48,7 @@ cafe-portal/
 | `/tables` | `app/tables/page.jsx` |
 | `/orders` | `app/orders/page.jsx` (open and closed lists) |
 | `/orders/new` | `app/orders/new/page.jsx` (+ `MenuPicker.jsx`, `Cart.jsx`, `CartItem.jsx`) |
-| `/orders/:id` | `app/orders/[id]/page.jsx` (bill, + `OrderBill.jsx`) |
+| `/orders/:id` | `app/orders/[id]/page.jsx` (bill) |
 
 ## API (`server/index.js`)
 | Method | Path | Body / query | Notes |
@@ -87,7 +87,8 @@ Errors: `400` invalid body, `404` not found, `409` record in use or duplicate na
 | One `server/index.js` | Every route readable in one place; no controller/repository layers to learn |
 | `constants/API.js` + `services/` axios pattern | One place for URLs and methods; every call looks the same |
 | TanStack Query for server data | Caching, loading/error states and invalidation without hand-written state |
-| Zustand only for the cart | The cart is the one piece of client state that isn't on the server |
+| Zustand for the cart and sidebar state | The only shared client state that isn't on the server; `persist` remembers the sidebar |
+| No `cacheComponents` in Next config | All data loads in the browser, so it adds nothing and forces `Suspense` wrappers |
 | next-themes | Already a dependency; replaces a hand-written provider and avoids hydration errors |
 | Hand-run SQL migrations | The owner reviews every schema change; no migration runner |
 | Bun | Fast installs, runs the server directly, loads `.env.local` automatically |

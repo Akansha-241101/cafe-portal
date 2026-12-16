@@ -14,7 +14,7 @@ import { ROUTES } from "@/constants/routes";
 import { getOrders, getTables } from "@/services";
 
 export default function DashboardPage() {
-  const orders = useQuery({ queryKey: QUERY_KEYS.ORDERS, queryFn: () => getOrders() });
+  const orders = useQuery({ queryKey: QUERY_KEYS.ORDERS, queryFn: getOrders });
   const tables = useQuery({ queryKey: QUERY_KEYS.TABLES, queryFn: getTables });
 
   if (orders.isLoading || tables.isLoading) return <StatusMessage text="Loading…" />;

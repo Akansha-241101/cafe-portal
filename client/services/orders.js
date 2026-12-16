@@ -1,65 +1,36 @@
 import axios from "axios";
 import { API_URL } from "../constants/API";
 
-export const getOrders = async (tableId) => {
-  try {
-    const res = await axios({
-      url: API_URL.GET_ORDERS.url,
-      method: API_URL.GET_ORDERS.type,
-      params: tableId ? { table_id: tableId } : undefined,
-    });
-    return res.data;
-  } catch (error) {
-    throw error;
-  }
-};
-
-export const getOrder = async (id) => {
-  try {
-    const res = await axios({
-      url: `${API_URL.GET_ORDER.url}/${id}`,
-      method: API_URL.GET_ORDER.type,
-    });
-    return res.data;
-  } catch (error) {
-    throw error;
-  }
+export const getOrders = async () => {
+  const res = await axios({
+    url: API_URL.GET_ORDERS.url,
+    method: API_URL.GET_ORDERS.type,
+  });
+  return res.data;
 };
 
 export const createOrder = async (payload) => {
-  try {
-    const res = await axios({
-      url: API_URL.CREATE_ORDER.url,
-      method: API_URL.CREATE_ORDER.type,
-      data: payload,
-    });
-    return res.data;
-  } catch (error) {
-    throw error;
-  }
+  const res = await axios({
+    url: API_URL.CREATE_ORDER.url,
+    method: API_URL.CREATE_ORDER.type,
+    data: payload,
+  });
+  return res.data;
 };
 
 export const updateOrder = async (id, payload) => {
-  try {
-    const res = await axios({
-      url: `${API_URL.UPDATE_ORDER.url}/${id}`,
-      method: API_URL.UPDATE_ORDER.type,
-      data: payload,
-    });
-    return res.data;
-  } catch (error) {
-    throw error;
-  }
+  const res = await axios({
+    url: `${API_URL.UPDATE_ORDER.url}/${id}`,
+    method: API_URL.UPDATE_ORDER.type,
+    data: payload,
+  });
+  return res.data;
 };
 
 export const getBill = async (id) => {
-  try {
-    const res = await axios({
-      url: `${API_URL.GET_BILL.url}/${id}/bill`,
-      method: API_URL.GET_BILL.type,
-    });
-    return res.data;
-  } catch (error) {
-    throw error;
-  }
+  const res = await axios({
+    url: `${API_URL.GET_BILL.url}/${id}/bill`,
+    method: API_URL.GET_BILL.type,
+  });
+  return res.data;
 };

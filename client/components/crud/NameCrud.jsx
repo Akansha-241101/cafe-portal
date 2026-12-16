@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
+import { toast } from "sonner";
 import PageHeader from "@/components/PageHeader";
 import ActionTable from "./ActionTable";
 import DeleteDialog from "./DeleteDialog";
@@ -9,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useResourceCrud } from "@/hooks/useResourceCrud";
-import { showToast } from "@/utils/showToast";
 
 const EMPTY_FORM = { name: "" };
 const COLUMNS = [{ key: "name", label: "Name", render: (row) => row.name }];
@@ -25,7 +25,7 @@ export default function NameCrud({
 
   const onSubmit = (e) => {
     e.preventDefault();
-    if (!form.name.trim()) return showToast("error", "Name is required");
+    if (!form.name.trim()) return toast.error("Name is required");
     save.mutate({ name: form.name });
   };
 

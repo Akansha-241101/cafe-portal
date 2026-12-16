@@ -1,38 +1,38 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { NAV_GROUPS } from "@/constants/nav";
-import { cn } from "@/lib/utils";
-import { isActivePath } from "@/utils/isActivePath";
+import { useState } from "react";
+import { Menu } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger,
+} from "@/components/ui/sheet";
+import SidebarContent from "./SidebarContent";
 
-const NAV_ITEMS = NAV_GROUPS.flatMap((group) => group.items);
-
+// Menu button that opens the sidebar in a sheet on mobile.
 export default function MobileNav() {
-  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
 
   return (
-    <nav aria-label="Main" className="flex gap-1 overflow-x-auto border-b border-border bg-card px-3 py-2 md:hidden">
-      {NAV_ITEMS.map((item) => {
-        const Icon = item.icon;
-        const active = isActivePath(pathname, item.href);
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              "inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-sm",
-              active
-                ? "bg-secondary text-secondary-foreground font-medium"
-                : "text-muted-foreground hover:bg-muted",
-            )}
-          >
-            <Icon className="size-4" aria-hidden="true" />
-            {item.label}
-          </Link>
-        );
-      })}
-    </nav>
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
+        <Button
+          type="button"
+          variant="secondary"
+          size="icon-lg"
+          className="rounded-xl border-border md:hidden"
+          aria-label="Open navigation menu"
+        >
+          <Menu aria-hidden="true" />
+        </Button>
+      </SheetTrigger>
+      <SheetContent
+        side="left"
+        className="max-w-72 gap-0 border-sidebar-border bg-sidebar p-0 text-sidebar-foreground"
+      >
+        <SheetTitle className="sr-only">Navigation menu</SheetTitle>
+        <SheetDescription className="sr-only">Go to a page in the app.</SheetDescription>
+        <SidebarContent onNavigate={() => setOpen(false)} />
+      </SheetContent>
+    </Sheet>
   );
 }

@@ -36,7 +36,6 @@ export const API_URL = {
   UPDATE_MENU_ITEM: { url: `${BASE}/menu-items`, type: REQUEST_TYPE.PUT },
   DELETE_MENU_ITEM: { url: `${BASE}/menu-items`, type: REQUEST_TYPE.DELETE },
   GET_ORDERS: { url: `${BASE}/orders`, type: REQUEST_TYPE.GET },
-  GET_ORDER: { url: `${BASE}/orders`, type: REQUEST_TYPE.GET },
   CREATE_ORDER: { url: `${BASE}/orders`, type: REQUEST_TYPE.POST },
   UPDATE_ORDER: { url: `${BASE}/orders`, type: REQUEST_TYPE.PATCH },
   GET_BILL: { url: `${BASE}/orders`, type: REQUEST_TYPE.GET },

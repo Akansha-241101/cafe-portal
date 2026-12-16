@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { showToast } from "@/utils/showToast";
+import { toast } from "sonner";
 
 // Uses the API's message for 4xx errors (e.g. duplicate name, record in use).
 function errorMessage(error, fallback) {
@@ -51,22 +51,22 @@ export function useResourceCrud({
       editingId ? updateFn(editingId, payload) : createFn(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey });
-      showToast("success", editingId ? "Saved" : "Added");
+      toast.success(editingId ? "Saved" : "Added");
       setFormOpen(false);
     },
     onError: (error) =>
-      showToast("error", errorMessage(error, "Couldn't save. Please try again.")),
+      toast.error(errorMessage(error, "Couldn't save. Please try again.")),
   });
 
   const remove = useMutation({
     mutationFn: () => deleteFn(deleteRow.id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey });
-      showToast("success", "Deleted");
+      toast.success("Deleted");
       setDeleteOpen(false);
     },
     onError: (error) =>
-      showToast("error", errorMessage(error, "Couldn't delete. Please try again.")),
+      toast.error(errorMessage(error, "Couldn't delete. Please try again.")),
   });
 
   return {

@@ -15,8 +15,8 @@ The design system as it exists today. Brand values live in [`client/brand_manife
 - Typography: system font stacks only (no web fonts). Page titles (one `h1` per page, in `PageHeader`) `text-2xl font-semibold tracking-tight`; descriptions `text-sm text-muted-foreground`.
 
 ## Layout
-- **Desktop (≥ md):** sticky left sidebar, 240px wide, collapsing to 80px icon-only (state remembered). Sticky header: collapse button, theme toggle.
-- **Mobile:** sidebar hidden; a horizontal scrolling nav strip sits under the header, which shows the brand name.
+- **Desktop (≥ md):** sticky left sidebar, 256px wide, collapsing to 80px icon-only (state remembered). Sticky header: collapse button, theme toggle.
+- **Mobile:** sidebar hidden; a menu button in the header opens the same navigation in a left shadcn `Sheet`, which closes after choosing a page.
 - Navigation has two groups (`constants/nav.js`): **Service** (Dashboard, Orders) and **Manage** (Menu, Categories, Tables, Seating areas).
 - Content is capped at `max-w-5xl`; the bill at `max-w-2xl`. Add/edit forms open in a dialog.
 - Main actions use button size `lg` or `icon-lg`.
@@ -25,6 +25,7 @@ The design system as it exists today. Brand values live in [`client/brand_manife
 | Component | Use |
 |---|---|
 | `PageHeader` | Page title, description, optional actions |
+| `SidebarContent` | Brand and nav links, shared by `AppSidebar` (desktop) and `MobileNav` (sheet) |
 | `StatusMessage` | Every loading, empty and error message, with an optional action or "Try again" |
 | `OrdersTable` | Order rows on the dashboard and Orders page |
 | `NewOrderButton` | Link to `/orders/new` |
@@ -33,8 +34,7 @@ The design system as it exists today. Brand values live in [`client/brand_manife
 | `crud/LinkedResourceForm` | `FormDialog` with name + extra fields + a shadcn `Select` for the parent record |
 | `crud/ActionTable` | List table with edit/delete icon buttons and loading/empty/error states |
 | `crud/DeleteDialog` | Delete confirmation that names the record |
-| `ConfirmationModal` | Base confirmation dialog, used by `crud/DeleteDialog` |
-| `utils/showToast` | Success/error/info toasts (Sonner, top-center) |
+| `toast` from `sonner` | `toast.success()` and `toast.error()`, shown top-center |
 | `utils/formatPrice` | All prices as `₹120.00` |
 | `utils/formatTime` | `14:05` today, `16 Dec, 14:05` for other days |
 

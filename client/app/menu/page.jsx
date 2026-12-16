@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { Plus } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import ActionTable from "@/components/crud/ActionTable";
@@ -13,7 +14,6 @@ import { QUERY_KEYS } from "@/constants/queryKeys";
 import { ROUTES } from "@/constants/routes";
 import { useResourceCrud } from "@/hooks/useResourceCrud";
 import { formatPrice } from "@/utils/formatPrice";
-import { showToast } from "@/utils/showToast";
 import {
   getMenuItems, createMenuItem, updateMenuItem, deleteMenuItem, getCategories,
 } from "@/services";
@@ -43,7 +43,7 @@ export default function MenuPage() {
   const onSubmit = (e) => {
     e.preventDefault();
     if (!form.name.trim() || !form.price || !form.category_id) {
-      return showToast("error", "Name, price and category are required");
+      return toast.error("Name, price and category are required");
     }
     crud.save.mutate({
       name: form.name,

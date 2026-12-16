@@ -10,7 +10,7 @@ import { QUERY_KEYS } from "@/constants/queryKeys";
 import { getOrders } from "@/services";
 
 export default function OrdersPage() {
-  const orders = useQuery({ queryKey: QUERY_KEYS.ORDERS, queryFn: () => getOrders() });
+  const orders = useQuery({ queryKey: QUERY_KEYS.ORDERS, queryFn: getOrders });
 
   const all = orders.data ?? [];
   const sections = [
