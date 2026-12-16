@@ -14,7 +14,7 @@ Minimal cafe admin learning app (menu, seating, tables, orders, bills). Repo, fo
 | Dev | `bun run dev` (:3000) | `bun run dev` (:4000) |
 | Build | `bun run build` | none |
 | Lint | `bun run lint` | none |
-| Typecheck | `bun run typecheck` | `bun run typecheck` |
+| Typecheck | `bun run typecheck` (shadcn .ts/.tsx only) | none (JS) |
 | Test | TBD (no tests yet) | TBD |
 
 @docs/RULES.md

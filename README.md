@@ -77,7 +77,7 @@ A schema change means a new numbered file; restart the backend after pulling API
 | `bun run build` | Production build | none |
 | `bun run start` | Serve the build | Run the API |
 | `bun run lint` | ESLint | none |
-| `bun run typecheck` | `tsc --noEmit` | `bun check` |
+| `bun run typecheck` | `tsc --noEmit` (shadcn .ts/.tsx only) | none |
 
 Tests: none yet (TBD).
 

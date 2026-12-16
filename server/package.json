@@ -5,8 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "bun --watch index.js",
-    "start": "bun run index.js",
-    "typecheck": "bun check"
+    "start": "bun run index.js"
   },
   "main": "index.js",
   "devDependencies": {

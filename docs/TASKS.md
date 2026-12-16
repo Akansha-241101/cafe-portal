@@ -17,7 +17,7 @@ What's done and what's pending. Tick a box only after it has been tested for rea
   - [x] next-themes replaces the custom theme provider (fixes a light-mode hydration error)
   - [x] `useResourceCrud` and `useSidebarCollapsed` hooks; `NameListCard` merged into `ActionTable`
   - [x] Query keys, routes and storage keys in `constants/`; `formatPrice` and `isActivePath` utils
-  - [x] `.claude/settings.json`: blocks reading `.env` files, sandbox on, Stop hook (typecheck, lint, 120-line rule)
+  - [x] `.claude/settings.json`: blocks reading `.env` files, sandbox on, Stop hook (lint, client typecheck, 120-line rule)
   - [x] Verified: lint, typecheck and build pass; every page compared old vs new in a browser (pixel-identical apart from text antialiasing)
 - [x] Renamed the product to **Cafe Portal** (brand manifest, docs, package names, storage keys); repo and Neon project renamed to `cafe-portal` by the owner
 

@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Stop hook: typecheck, lint and the 120-line rule (docs/RULES.md).
+# Stop hook: lint, typecheck and the 120-line rule (docs/RULES.md).
+# The app is JavaScript; typecheck only covers the generated shadcn
+# .ts/.tsx files in client/ (the server has no TypeScript to check).
 # Exit 2 sends the problems back to Claude to fix before it finishes.
 # Checks that can't run yet (deps not installed) are skipped.
 
@@ -17,9 +19,8 @@ run_check() { # $1 = label, $2 = folder, $3 = bun script
   fi
 }
 
-run_check "client typecheck" client typecheck
 run_check "client lint" client lint
-run_check "server typecheck" server typecheck
+run_check "client typecheck (shadcn .ts/.tsx)" client typecheck
 
 # 120-line rule. Exempt: generated shadcn files (client/components/ui/) and
 # server/index.js (all API routes live in one file by design).
