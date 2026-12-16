@@ -5,7 +5,7 @@ How the app fits together. Scope lives in [PRD.md](PRD.md), UI in [DESIGN.md](DE
 ## Overview
 ```
 Browser (Next.js client :3000)
-  page → hook → services/*.js (axios + constants/API.js) ──HTTP/JSON──▶ Express server/index.js (:4000) ──pg──▶ Neon Postgres
+  page → services/*.js (axios + constants/API.js) ──HTTP/JSON──▶ Express server/index.js (:4000) ──pg──▶ Neon Postgres
   TanStack Query caches responses · Zustand holds the unsent cart and sidebar state
 ```
 - No auth, no payments (see PRD out-of-scope).
@@ -17,9 +17,8 @@ cafe-portal/
 ├── client/                    Next.js App Router (JavaScript)
 │   ├── app/                   Routes; page-only components sit beside their page
 │   ├── components/            Shared UI: shell, nav, PageHeader, StatusMessage, OrdersTable, NewOrderButton
-│   │   ├── crud/              ActionTable, FormDialog, DeleteDialog, NameCrud, LinkedResourceForm
+│   │   ├── crud/              ActionTable, FormDialog, DeleteDialog (display only)
 │   │   └── ui/                Generated shadcn/ui (TypeScript, not hand-edited)
-│   ├── hooks/                 useResourceCrud
 │   ├── services/              One axios function per endpoint, re-exported by index.js
 │   ├── store/                 useCartStore, useSidebarStore (Zustand)
 │   ├── constants/             API.js, routes, queryKeys, nav, storageKeys
@@ -33,7 +32,7 @@ cafe-portal/
 
 ## Client data flow
 1. **Reads:** a page calls `useQuery` with a key from `constants/queryKeys.js` and a function from `services/`.
-2. **Writes:** `useMutation` calls a service, then invalidates the matching query key. Categories, seating areas, menu items and tables share this via `hooks/useResourceCrud.js`.
+2. **Writes:** `useMutation` calls a service, then invalidates the matching query key. Each page writes its own `useQuery` and `useMutation` calls in the same pattern; this repetition is deliberate, so don't extract a shared CRUD hook.
 3. **API calls:** every service follows one pattern: `axios({ url: API_URL.X.url, method: API_URL.X.type, data })`. Add an endpoint by adding an `API_URL` entry, then a service function.
 4. **Cart:** `store/useCartStore.js` keeps `{ tableId, items[] }` until "Place order" sends `POST /orders`, then clears. Tapping a free table on the dashboard sets `tableId` before opening `/orders/new`.
 5. **UI preferences:** theme (next-themes) and sidebar state are stored in `localStorage` under the keys in `constants/storageKeys.js`. Nothing sensitive is stored in the browser.
@@ -42,10 +41,10 @@ cafe-portal/
 | URL | File |
 |---|---|
 | `/` | `app/page.jsx` (dashboard: free/occupied tables and open orders, + `TableGrid.jsx`) |
-| `/categories` | `app/categories/page.jsx` |
-| `/menu` | `app/menu/page.jsx` |
-| `/seating-areas` | `app/seating-areas/page.jsx` |
-| `/tables` | `app/tables/page.jsx` |
+| `/categories` | `app/categories/page.jsx` (+ `CategoryForm.jsx`) |
+| `/menu` | `app/menu/page.jsx` (+ `MenuItemForm.jsx`) |
+| `/seating-areas` | `app/seating-areas/page.jsx` (+ `SeatingAreaForm.jsx`) |
+| `/tables` | `app/tables/page.jsx` (+ `TableForm.jsx`) |
 | `/orders` | `app/orders/page.jsx` (open and closed lists) |
 | `/orders/new` | `app/orders/new/page.jsx` (+ `MenuPicker.jsx`, `Cart.jsx`, `CartItem.jsx`) |
 | `/orders/:id` | `app/orders/[id]/page.jsx` (bill) |

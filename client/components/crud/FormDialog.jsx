@@ -1,16 +1,12 @@
-"use client";
-
 import { Button } from "@/components/ui/button";
 import {
-  Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle,
+  Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 
 // Add/edit dialog. `children` are the form fields.
-export default function FormDialog({
-  open, onOpenChange, title, submitLabel, pending, onSubmit, children,
-}) {
+export default function FormDialog({ title, pending, onSubmit, onClose, children }) {
   return (
-    <Dialog open={open} onOpenChange={(next) => { if (!pending) onOpenChange(next); }}>
+    <Dialog open onOpenChange={onClose}>
       <DialogContent aria-describedby={undefined}>
         <form onSubmit={onSubmit} className="grid gap-4">
           <DialogHeader>
@@ -18,13 +14,11 @@ export default function FormDialog({
           </DialogHeader>
           {children}
           <DialogFooter>
-            <DialogClose asChild>
-              <Button type="button" variant="outline" size="lg" disabled={pending}>
-                Cancel
-              </Button>
-            </DialogClose>
+            <Button type="button" variant="outline" size="lg" onClick={onClose}>
+              Cancel
+            </Button>
             <Button type="submit" size="lg" disabled={pending}>
-              {submitLabel}
+              {pending ? "Saving…" : "Save"}
             </Button>
           </DialogFooter>
         </form>

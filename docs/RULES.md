@@ -6,7 +6,7 @@ Standards for every agent and developer on this project.
 
 - **Small, focused files.** Source files stay under 120 lines, split by real responsibility rather than to hit the number. Exempt: generated shadcn files in `client/components/ui/`, and `server/index.js`, which holds every API route by design.
 
-- **Predictable structure.** Client code lives in `app/`, `components/`, `hooks/`, `services/`, `store/`, `utils/` and `constants/`. Code used by one page stays beside that page. Components are PascalCase, functions and hooks camelCase, constants SCREAMING_SNAKE_CASE.
+- **Predictable structure.** Client code lives in `app/`, `components/`, `services/`, `store/`, `utils/` and `constants/`. Code used by one page stays beside that page. Components are PascalCase, functions and hooks camelCase, constants SCREAMING_SNAKE_CASE.
 
 - **One source of truth.**
   - Brand values: `client/brand_manifest.js` (colours and fonts mirrored in `app/globals.css`).

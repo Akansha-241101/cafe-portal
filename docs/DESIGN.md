@@ -29,9 +29,7 @@ The design system as it exists today. Brand values live in [`client/brand_manife
 | `StatusMessage` | Every loading, empty and error message, with an optional action or "Try again" |
 | `OrdersTable` | Order rows on the dashboard and Orders page |
 | `NewOrderButton` | Link to `/orders/new` |
-| `crud/NameCrud` | Full screen for name-only resources (categories, seating areas) |
 | `crud/FormDialog` | Dialog around every add/edit form |
-| `crud/LinkedResourceForm` | `FormDialog` with name + extra fields + a shadcn `Select` for the parent record |
 | `crud/ActionTable` | List table with edit/delete icon buttons and loading/empty/error states |
 | `crud/DeleteDialog` | Delete confirmation that names the record |
 | `toast` from `sonner` | `toast.success()` and `toast.error()`, shown top-center |

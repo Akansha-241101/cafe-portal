@@ -1,27 +1,22 @@
-"use client";
-
 import { Button } from "@/components/ui/button";
 import {
-  Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter,
-  DialogHeader, DialogTitle,
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 
-// Delete confirmation that names the record. `crud` comes from useResourceCrud.
-export default function DeleteDialog({ crud }) {
-  const pending = crud.remove.isPending;
-
+// Delete confirmation that names the record.
+export default function DeleteDialog({ name, pending, onConfirm, onClose }) {
   return (
-    <Dialog open={crud.deleteOpen} onOpenChange={(next) => { if (!pending) crud.setDeleteOpen(next); }}>
+    <Dialog open onOpenChange={onClose}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Delete {crud.deleteRow?.name}?</DialogTitle>
+          <DialogTitle>Delete {name}?</DialogTitle>
           <DialogDescription>This cannot be undone.</DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <DialogClose asChild>
-            <Button type="button" variant="outline" size="lg" disabled={pending}>Cancel</Button>
-          </DialogClose>
-          <Button type="button" variant="destructive" size="lg" disabled={pending} onClick={() => crud.remove.mutate()}>
+          <Button type="button" variant="outline" size="lg" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="button" variant="destructive" size="lg" disabled={pending} onClick={onConfirm}>
             {pending ? "Deleting…" : "Delete"}
           </Button>
         </DialogFooter>
