@@ -17,13 +17,16 @@ export default function DashboardPage() {
   const orders = useQuery({ queryKey: QUERY_KEYS.ORDERS, queryFn: getOrders });
   const tables = useQuery({ queryKey: QUERY_KEYS.TABLES, queryFn: getTables });
 
-  if (orders.isLoading || tables.isLoading) return <StatusMessage text="Loading…" />;
+  if (orders.isLoading || tables.isLoading)
+    return <StatusMessage text="Loading…" />;
   if (orders.error || tables.error) {
     const retry = () => {
       orders.refetch();
       tables.refetch();
     };
-    return <StatusMessage text="Couldn't load the dashboard." onRetry={retry} />;
+    return (
+      <StatusMessage text="Couldn't load the dashboard." onRetry={retry} />
+    );
   }
 
   if (tables.data.length === 0) {
@@ -53,7 +56,9 @@ export default function DashboardPage() {
       <TableGrid tables={tables.data} openOrders={openOrders} />
       <Card>
         <CardHeader>
-          <CardTitle><h2>Open orders</h2></CardTitle>
+          <CardTitle>
+            <h2>Open orders</h2>
+          </CardTitle>
         </CardHeader>
         <CardContent>
           {openOrders.length > 0 ? (

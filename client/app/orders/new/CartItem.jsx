@@ -16,10 +16,18 @@ export default function CartItem({ item }) {
     <li className="space-y-2 py-3">
       <div className="flex justify-between gap-3">
         <span className="font-medium">{item.name}</span>
-        <span className="tabular-nums">{formatPrice(item.unitPrice * item.quantity)}</span>
+        <span className="tabular-nums">
+          {formatPrice(item.unitPrice * item.quantity)}
+        </span>
       </div>
       <div className="flex items-center gap-2">
-        <Button type="button" variant="outline" size="icon-lg" aria-label={`Remove one ${item.name}`} onClick={decrease}>
+        <Button
+          type="button"
+          variant="outline"
+          size="icon-lg"
+          aria-label={`Remove one ${item.name}`}
+          onClick={decrease}
+        >
           <Minus aria-hidden="true" />
         </Button>
         <span className="w-6 text-center tabular-nums">{item.quantity}</span>

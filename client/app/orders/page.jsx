@@ -14,8 +14,16 @@ export default function OrdersPage() {
 
   const all = orders.data ?? [];
   const sections = [
-    { title: "Open", emptyText: "No open orders.", rows: all.filter((o) => o.status === "open") },
-    { title: "Closed", emptyText: "No closed orders yet.", rows: all.filter((o) => o.status === "closed") },
+    {
+      title: "Open",
+      emptyText: "No open orders.",
+      rows: all.filter((o) => o.status === "open"),
+    },
+    {
+      title: "Closed",
+      emptyText: "No closed orders yet.",
+      rows: all.filter((o) => o.status === "closed"),
+    },
   ];
 
   return (
@@ -34,7 +42,9 @@ export default function OrdersPage() {
             <Card key={section.title}>
               <CardHeader>
                 <CardTitle>
-                  <h2>{section.title} ({section.rows.length})</h2>
+                  <h2>
+                    {section.title} ({section.rows.length})
+                  </h2>
                 </CardTitle>
               </CardHeader>
               <CardContent>

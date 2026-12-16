@@ -19,7 +19,10 @@ export default function CategoriesPage() {
   const [editing, setEditing] = useState(null); // {} when adding, the row when editing
   const [deleting, setDeleting] = useState(null);
 
-  const categories = useQuery({ queryKey: QUERY_KEYS.CATEGORIES, queryFn: getCategories });
+  const categories = useQuery({
+    queryKey: QUERY_KEYS.CATEGORIES,
+    queryFn: getCategories,
+  });
 
   const remove = useMutation({
     mutationFn: deleteCategory,
@@ -29,7 +32,9 @@ export default function CategoriesPage() {
       setDeleting(null);
     },
     onError: (error) =>
-      toast.error(error.response?.data?.error ?? "Couldn't delete the category"),
+      toast.error(
+        error.response?.data?.error ?? "Couldn't delete the category",
+      ),
   });
 
   return (
@@ -50,7 +55,9 @@ export default function CategoriesPage() {
         onEdit={setEditing}
         onDelete={setDeleting}
       />
-      {editing ? <CategoryForm category={editing} onClose={() => setEditing(null)} /> : null}
+      {editing ? (
+        <CategoryForm category={editing} onClose={() => setEditing(null)} />
+      ) : null}
       {deleting ? (
         <DeleteDialog
           name={deleting.name}

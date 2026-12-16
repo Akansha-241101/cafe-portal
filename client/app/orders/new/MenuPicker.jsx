@@ -13,14 +13,19 @@ import { useCartStore } from "@/store/useCartStore";
 import { formatPrice } from "@/utils/formatPrice";
 
 export default function MenuPicker() {
-  const menu = useQuery({ queryKey: QUERY_KEYS.MENU_ITEMS, queryFn: getMenuItems });
+  const menu = useQuery({
+    queryKey: QUERY_KEYS.MENU_ITEMS,
+    queryFn: getMenuItems,
+  });
   const cartItems = useCartStore((state) => state.items);
   const addItem = useCartStore((state) => state.addItem);
   const [selected, setSelected] = useState(null);
 
   if (menu.isLoading) return <StatusMessage text="Loading menu…" />;
   if (menu.error) {
-    return <StatusMessage text="Couldn't load the menu." onRetry={menu.refetch} />;
+    return (
+      <StatusMessage text="Couldn't load the menu." onRetry={menu.refetch} />
+    );
   }
   if (menu.data.length === 0) {
     return (
@@ -36,10 +41,13 @@ export default function MenuPicker() {
   }
 
   // Only categories that have items; the first one is open by default.
-  const categories = [...new Set(menu.data.map((item) => item.category_name))].sort();
+  const categories = [
+    ...new Set(menu.data.map((item) => item.category_name)),
+  ].sort();
   const category = selected ?? categories[0];
   const items = menu.data.filter((item) => item.category_name === category);
-  const quantityOf = (id) => cartItems.find((row) => row.menuItemId === id)?.quantity;
+  const quantityOf = (id) =>
+    cartItems.find((row) => row.menuItemId === id)?.quantity;
 
   return (
     <section aria-label="Menu" className="space-y-4">
@@ -66,7 +74,11 @@ export default function MenuPicker() {
               type="button"
               className="flex min-h-20 flex-col justify-between gap-2 rounded-lg border bg-card p-3 text-left text-sm transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
               onClick={() =>
-                addItem({ menuItemId: item.id, name: item.name, unitPrice: Number(item.price) })
+                addItem({
+                  menuItemId: item.id,
+                  name: item.name,
+                  unitPrice: Number(item.price),
+                })
               }
             >
               <span className="font-medium">{item.name}</span>

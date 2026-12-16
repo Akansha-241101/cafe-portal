@@ -19,7 +19,10 @@ export default function SeatingAreasPage() {
   const [editing, setEditing] = useState(null); // {} when adding, the row when editing
   const [deleting, setDeleting] = useState(null);
 
-  const areas = useQuery({ queryKey: QUERY_KEYS.SEATING_AREAS, queryFn: getSeatingAreas });
+  const areas = useQuery({
+    queryKey: QUERY_KEYS.SEATING_AREAS,
+    queryFn: getSeatingAreas,
+  });
 
   const remove = useMutation({
     mutationFn: deleteSeatingArea,
@@ -29,7 +32,9 @@ export default function SeatingAreasPage() {
       setDeleting(null);
     },
     onError: (error) =>
-      toast.error(error.response?.data?.error ?? "Couldn't delete the seating area"),
+      toast.error(
+        error.response?.data?.error ?? "Couldn't delete the seating area",
+      ),
   });
 
   return (
@@ -50,7 +55,9 @@ export default function SeatingAreasPage() {
         onEdit={setEditing}
         onDelete={setDeleting}
       />
-      {editing ? <SeatingAreaForm area={editing} onClose={() => setEditing(null)} /> : null}
+      {editing ? (
+        <SeatingAreaForm area={editing} onClose={() => setEditing(null)} />
+      ) : null}
       {deleting ? (
         <DeleteDialog
           name={deleting.name}

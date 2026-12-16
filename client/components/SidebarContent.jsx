@@ -26,17 +26,30 @@ export default function SidebarContent({ collapsed = false, onNavigate }) {
         <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
           <Coffee className="size-5" aria-hidden="true" />
         </span>
-        <span className={cn("truncate text-lg font-semibold", collapsed && "sr-only")}>
+        <span
+          className={cn(
+            "truncate text-lg font-semibold",
+            collapsed && "sr-only",
+          )}
+        >
           {BRAND.name}
         </span>
       </Link>
       <nav
         aria-label="Main"
-        className={cn("flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto", collapsed ? "p-3" : "p-4")}
+        className={cn(
+          "flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto",
+          collapsed ? "p-3" : "p-4",
+        )}
       >
         {NAV_GROUPS.map((group) => (
           <div key={group.label} className="flex flex-col gap-1.5">
-            <p className={cn("px-4 text-xs text-muted-foreground", collapsed && "sr-only")}>
+            <p
+              className={cn(
+                "px-4 text-xs text-muted-foreground",
+                collapsed && "sr-only",
+              )}
+            >
               {group.label}
             </p>
             {group.items.map((item) => {
@@ -61,7 +74,9 @@ export default function SidebarContent({ collapsed = false, onNavigate }) {
                   )}
                 >
                   <Icon className="size-4 shrink-0" aria-hidden="true" />
-                  <span className={cn("truncate", collapsed && "sr-only")}>{item.label}</span>
+                  <span className={cn("truncate", collapsed && "sr-only")}>
+                    {item.label}
+                  </span>
                 </Link>
               );
             })}

@@ -6,7 +6,11 @@ import FormDialog from "@/components/crud/FormDialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import { QUERY_KEYS } from "@/constants/queryKeys";
 import { ROUTES } from "@/constants/routes";
@@ -19,10 +23,14 @@ export default function MenuItemForm({ item, onClose }) {
   const [price, setPrice] = useState(item.price ?? "");
   const [categoryId, setCategoryId] = useState(String(item.category_id ?? ""));
 
-  const categories = useQuery({ queryKey: QUERY_KEYS.CATEGORIES, queryFn: getCategories });
+  const categories = useQuery({
+    queryKey: QUERY_KEYS.CATEGORIES,
+    queryFn: getCategories,
+  });
 
   const save = useMutation({
-    mutationFn: (data) => (item.id ? updateMenuItem(item.id, data) : createMenuItem(data)),
+    mutationFn: (data) =>
+      item.id ? updateMenuItem(item.id, data) : createMenuItem(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.MENU_ITEMS });
       toast.success("Menu item saved");
@@ -37,7 +45,11 @@ export default function MenuItemForm({ item, onClose }) {
     if (!name.trim() || !price || !categoryId) {
       return toast.error("Name, price and category are required");
     }
-    save.mutate({ name, price: Number(price), category_id: Number(categoryId) });
+    save.mutate({
+      name,
+      price: Number(price),
+      category_id: Number(categoryId),
+    });
   };
 
   return (
@@ -49,7 +61,11 @@ export default function MenuItemForm({ item, onClose }) {
     >
       <div className="space-y-2">
         <Label htmlFor="name">Name</Label>
-        <Input id="name" value={name} onChange={(e) => setName(e.target.value)} />
+        <Input
+          id="name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
       </div>
       <div className="space-y-2">
         <Label htmlFor="price">Price (₹)</Label>
@@ -70,11 +86,15 @@ export default function MenuItemForm({ item, onClose }) {
           </SelectTrigger>
           <SelectContent>
             {categories.data?.map((category) => (
-              <SelectItem key={category.id} value={String(category.id)}>{category.name}</SelectItem>
+              <SelectItem key={category.id} value={String(category.id)}>
+                {category.name}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>
-        {categories.error ? <p className="text-destructive">Couldn&apos;t load categories.</p> : null}
+        {categories.error ? (
+          <p className="text-destructive">Couldn&apos;t load categories.</p>
+        ) : null}
         {categories.data?.length === 0 ? (
           <Link href={ROUTES.CATEGORIES} className="text-primary underline">
             Add a category first

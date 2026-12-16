@@ -10,7 +10,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table";
 import { QUERY_KEYS } from "@/constants/queryKeys";
 import { ROUTES } from "@/constants/routes";
@@ -21,21 +26,28 @@ import { formatTime } from "@/utils/formatTime";
 export default function OrderBillPage() {
   const { id } = useParams();
   const queryClient = useQueryClient();
-  const bill = useQuery({ queryKey: QUERY_KEYS.BILL(id), queryFn: () => getBill(id) });
+  const bill = useQuery({
+    queryKey: QUERY_KEYS.BILL(id),
+    queryFn: () => getBill(id),
+  });
 
   const changeStatus = useMutation({
     mutationFn: (status) => updateOrder(id, { status }),
     onSuccess: (order) => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.BILL(id) });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.ORDERS });
-      toast.success(order.status === "closed" ? "Order closed" : "Order reopened");
+      toast.success(
+        order.status === "closed" ? "Order closed" : "Order reopened",
+      );
     },
     onError: () => toast.error("Couldn't update the order. Please try again."),
   });
 
   if (bill.isLoading) return <StatusMessage text="Loading bill…" />;
   if (bill.error) {
-    return <StatusMessage text="Couldn't load this bill." onRetry={bill.refetch} />;
+    return (
+      <StatusMessage text="Couldn't load this bill." onRetry={bill.refetch} />
+    );
   }
 
   const { order, items, total } = bill.data;
@@ -47,7 +59,10 @@ export default function OrderBillPage() {
         heading={`Bill for ${order.table_name}`}
         description={`Order #${order.id} · Placed ${formatTime(order.created_at)}`}
         actions={
-          <Badge variant={isOpen ? "secondary" : "outline"} className="capitalize">
+          <Badge
+            variant={isOpen ? "secondary" : "outline"}
+            className="capitalize"
+          >
             {order.status}
           </Badge>
         }
@@ -66,10 +81,18 @@ export default function OrderBillPage() {
             <TableBody>
               {items.map((row) => (
                 <TableRow key={row.id}>
-                  <TableCell className="whitespace-normal">{row.name}</TableCell>
-                  <TableCell className="text-right tabular-nums">{row.quantity}</TableCell>
-                  <TableCell className="text-right tabular-nums">{formatPrice(row.unit_price)}</TableCell>
-                  <TableCell className="text-right tabular-nums">{formatPrice(row.line_total)}</TableCell>
+                  <TableCell className="whitespace-normal">
+                    {row.name}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {row.quantity}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {formatPrice(row.unit_price)}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {formatPrice(row.line_total)}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

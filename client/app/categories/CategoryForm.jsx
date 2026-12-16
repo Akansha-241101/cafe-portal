@@ -39,7 +39,11 @@ export default function CategoryForm({ category, onClose }) {
     >
       <div className="space-y-2">
         <Label htmlFor="name">Name</Label>
-        <Input id="name" value={name} onChange={(e) => setName(e.target.value)} />
+        <Input
+          id="name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
       </div>
     </FormDialog>
   );

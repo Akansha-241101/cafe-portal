@@ -1,6 +1,11 @@
 import { Button } from "@/components/ui/button";
 import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
 
 // Delete confirmation that names the record.
@@ -16,7 +21,13 @@ export default function DeleteDialog({ name, pending, onConfirm, onClose }) {
           <Button type="button" variant="outline" size="lg" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="button" variant="destructive" size="lg" disabled={pending} onClick={onConfirm}>
+          <Button
+            type="button"
+            variant="destructive"
+            size="lg"
+            disabled={pending}
+            onClick={onConfirm}
+          >
             {pending ? "Deleting…" : "Delete"}
           </Button>
         </DialogFooter>

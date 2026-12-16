@@ -14,7 +14,11 @@ import { deleteTable, getTables } from "@/services";
 
 const COLUMNS = [
   { key: "name", label: "Table", render: (row) => row.name },
-  { key: "area", label: "Seating area", render: (row) => row.seating_area_name },
+  {
+    key: "area",
+    label: "Seating area",
+    render: (row) => row.seating_area_name,
+  },
 ];
 
 export default function TablesPage() {
@@ -53,7 +57,9 @@ export default function TablesPage() {
         onEdit={setEditing}
         onDelete={setDeleting}
       />
-      {editing ? <TableForm table={editing} onClose={() => setEditing(null)} /> : null}
+      {editing ? (
+        <TableForm table={editing} onClose={() => setEditing(null)} />
+      ) : null}
       {deleting ? (
         <DeleteDialog
           name={deleting.name}

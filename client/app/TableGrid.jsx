@@ -19,11 +19,15 @@ export default function TableGrid({ tables, openOrders }) {
               .filter((table) => table.seating_area_name === area)
               .map((table) => {
                 // Orders arrive newest first, so find() returns the newest.
-                const order = openOrders.find((row) => row.table_id === table.id);
+                const order = openOrders.find(
+                  (row) => row.table_id === table.id,
+                );
                 return (
                   <Link
                     key={table.id}
-                    href={order ? ROUTES.ORDER_BILL(order.id) : ROUTES.ORDER_NEW}
+                    href={
+                      order ? ROUTES.ORDER_BILL(order.id) : ROUTES.ORDER_NEW
+                    }
                     onClick={order ? undefined : () => setTableId(table.id)}
                     className={cn(
                       "flex min-h-20 flex-col justify-between gap-2 rounded-lg border p-3 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
@@ -32,7 +36,9 @@ export default function TableGrid({ tables, openOrders }) {
                         : "bg-card hover:bg-muted",
                     )}
                   >
-                    <span className="text-base font-semibold">{table.name}</span>
+                    <span className="text-base font-semibold">
+                      {table.name}
+                    </span>
                     <span className={cn(!order && "text-muted-foreground")}>
                       {order ? "Occupied" : "Free"}
                     </span>

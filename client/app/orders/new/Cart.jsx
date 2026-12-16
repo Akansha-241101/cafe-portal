@@ -8,7 +8,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import { QUERY_KEYS } from "@/constants/queryKeys";
 import { ROUTES } from "@/constants/routes";
@@ -21,7 +25,10 @@ export default function Cart() {
   const queryClient = useQueryClient();
   const { tableId, items, setTableId, clear } = useCartStore();
   const tables = useQuery({ queryKey: QUERY_KEYS.TABLES, queryFn: getTables });
-  const total = items.reduce((sum, row) => sum + row.unitPrice * row.quantity, 0);
+  const total = items.reduce(
+    (sum, row) => sum + row.unitPrice * row.quantity,
+    0,
+  );
 
   const place = useMutation({
     mutationFn: () =>
@@ -44,12 +51,17 @@ export default function Cart() {
   return (
     <Card className="lg:sticky lg:top-22">
       <CardHeader>
-        <CardTitle><h2>Order</h2></CardTitle>
+        <CardTitle>
+          <h2>Order</h2>
+        </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="table">Table</Label>
-          <Select value={tableId ? String(tableId) : ""} onValueChange={setTableId}>
+          <Select
+            value={tableId ? String(tableId) : ""}
+            onValueChange={setTableId}
+          >
             <SelectTrigger id="table" className="w-full">
               <SelectValue placeholder="Select table" />
             </SelectTrigger>
@@ -61,13 +73,19 @@ export default function Cart() {
               ))}
             </SelectContent>
           </Select>
-          {tables.error ? <p className="text-destructive">Couldn&apos;t load tables.</p> : null}
+          {tables.error ? (
+            <p className="text-destructive">Couldn&apos;t load tables.</p>
+          ) : null}
         </div>
         {items.length === 0 ? (
-          <p className="py-4 text-center text-muted-foreground">No items yet. Tap the menu to add some.</p>
+          <p className="py-4 text-center text-muted-foreground">
+            No items yet. Tap the menu to add some.
+          </p>
         ) : (
           <ul className="divide-y border-y">
-            {items.map((item) => <CartItem key={item.menuItemId} item={item} />)}
+            {items.map((item) => (
+              <CartItem key={item.menuItemId} item={item} />
+            ))}
           </ul>
         )}
         <p className="flex justify-between text-lg font-semibold">

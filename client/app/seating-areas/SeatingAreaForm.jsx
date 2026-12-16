@@ -21,7 +21,9 @@ export default function SeatingAreaForm({ area, onClose }) {
       onClose();
     },
     onError: (error) =>
-      toast.error(error.response?.data?.error ?? "Couldn't save the seating area"),
+      toast.error(
+        error.response?.data?.error ?? "Couldn't save the seating area",
+      ),
   });
 
   const onSubmit = (e) => {
@@ -39,7 +41,11 @@ export default function SeatingAreaForm({ area, onClose }) {
     >
       <div className="space-y-2">
         <Label htmlFor="name">Name</Label>
-        <Input id="name" value={name} onChange={(e) => setName(e.target.value)} />
+        <Input
+          id="name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
       </div>
     </FormDialog>
   );

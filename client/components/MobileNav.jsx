@@ -4,7 +4,11 @@ import { useState } from "react";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger,
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+  SheetTrigger,
 } from "@/components/ui/sheet";
 import SidebarContent from "./SidebarContent";
 
@@ -30,7 +34,9 @@ export default function MobileNav() {
         className="max-w-72 gap-0 border-sidebar-border bg-sidebar p-0 text-sidebar-foreground"
       >
         <SheetTitle className="sr-only">Navigation menu</SheetTitle>
-        <SheetDescription className="sr-only">Go to a page in the app.</SheetDescription>
+        <SheetDescription className="sr-only">
+          Go to a page in the app.
+        </SheetDescription>
         <SidebarContent onNavigate={() => setOpen(false)} />
       </SheetContent>
     </Sheet>
