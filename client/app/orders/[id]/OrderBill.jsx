@@ -3,8 +3,11 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getBill, updateOrder } from "../../../services";
-import { showToast } from "@/lib/showToast";
+import { getBill, updateOrder } from "@/services";
+import { QUERY_KEYS } from "@/constants/queryKeys";
+import { ROUTES } from "@/constants/routes";
+import { formatPrice } from "@/utils/formatPrice";
+import { showToast } from "@/utils/showToast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -15,13 +18,13 @@ import {
 export default function OrderBill() {
   const { id } = useParams();
   const qc = useQueryClient();
-  const bill = useQuery({ queryKey: ["bill", id], queryFn: () => getBill(id) });
+  const bill = useQuery({ queryKey: QUERY_KEYS.BILL(id), queryFn: () => getBill(id) });
 
   const close = useMutation({
     mutationFn: () => updateOrder(id, { status: "closed" }),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["bill", id] });
-      qc.invalidateQueries({ queryKey: ["orders"] });
+      qc.invalidateQueries({ queryKey: QUERY_KEYS.BILL(id) });
+      qc.invalidateQueries({ queryKey: QUERY_KEYS.ORDERS });
       showToast("success", "Order closed");
     },
     onError: () => showToast("error", "Failed to close order"),
@@ -46,7 +49,7 @@ export default function OrderBill() {
           </p>
         </div>
         <Button asChild variant="outline" size="sm">
-          <Link href="/orders">Back</Link>
+          <Link href={ROUTES.ORDERS}>Back</Link>
         </Button>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -64,7 +67,7 @@ export default function OrderBill() {
                 <TableCell>{row.name}</TableCell>
                 <TableCell>{row.quantity}</TableCell>
                 <TableCell className="text-right">
-                  ₹{Number(row.line_total).toFixed(2)}
+                  {formatPrice(row.line_total)}
                 </TableCell>
               </TableRow>
             ))}
@@ -72,7 +75,7 @@ export default function OrderBill() {
         </Table>
         <Separator />
         <p className="text-lg font-semibold">
-          Total: ₹{Number(total).toFixed(2)}
+          Total: {formatPrice(total)}
         </p>
         {order.status === "open" ? (
           <Button type="button" onClick={() => close.mutate()} disabled={close.isPending}>

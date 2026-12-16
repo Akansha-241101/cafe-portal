@@ -1,19 +1,20 @@
 "use client";
 
-import NameCrud from "../components/NameCrud";
+import NameCrud from "@/components/crud/NameCrud";
+import { QUERY_KEYS } from "@/constants/queryKeys";
 import {
   getCategories,
   createCategory,
   updateCategory,
   deleteCategory,
-} from "../../services";
+} from "@/services";
 
 export default function CategoriesPage() {
   return (
     <NameCrud
       title="Categories"
       description="Group menu items by category."
-      queryKey="categories"
+      queryKey={QUERY_KEYS.CATEGORIES}
       listFn={getCategories}
       createFn={createCategory}
       updateFn={updateCategory}

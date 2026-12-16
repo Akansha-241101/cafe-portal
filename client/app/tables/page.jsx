@@ -1,63 +1,44 @@
 "use client";
 
-import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import ConfirmationModal from "@/components/ConfirmationModal";
 import PageHeader from "@/components/PageHeader";
-import ActionTable from "../components/ActionTable";
-import LinkedResourceForm from "../components/LinkedResourceForm";
-import { showToast } from "@/lib/showToast";
+import ActionTable from "@/components/crud/ActionTable";
+import LinkedResourceForm from "@/components/crud/LinkedResourceForm";
+import { QUERY_KEYS } from "@/constants/queryKeys";
+import { useResourceCrud } from "@/hooks/useResourceCrud";
+import { showToast } from "@/utils/showToast";
 import {
   getTables, createTable, updateTable, deleteTable, getSeatingAreas,
-} from "../../services";
+} from "@/services";
 
-const empty = { name: "", seating_area_id: "" };
-const columns = [
+const EMPTY_FORM = { name: "", seating_area_id: "" };
+const COLUMNS = [
   { key: "name", label: "Table", render: (r) => r.name },
   { key: "area", label: "Seating area", render: (r) => r.seating_area_name },
 ];
 
 export default function TablesPage() {
-  const qc = useQueryClient();
-  const [form, setForm] = useState(empty);
-  const [editingId, setEditingId] = useState(null);
-  const [deleteId, setDeleteId] = useState(null);
-  const tables = useQuery({ queryKey: ["tables"], queryFn: getTables });
-  const areas = useQuery({ queryKey: ["seating-areas"], queryFn: getSeatingAreas });
-
-  const save = useMutation({
-    mutationFn: () => {
-      const payload = {
-        name: form.name,
-        seating_area_id: Number(form.seating_area_id),
-      };
-      return editingId ? updateTable(editingId, payload) : createTable(payload);
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["tables"] });
-      showToast("success", editingId ? "Updated" : "Added");
-      setForm(empty);
-      setEditingId(null);
-    },
-    onError: () => showToast("error", "Save failed"),
+  const crud = useResourceCrud({
+    queryKey: QUERY_KEYS.TABLES,
+    emptyForm: EMPTY_FORM,
+    listFn: getTables,
+    createFn: createTable,
+    updateFn: updateTable,
+    deleteFn: deleteTable,
   });
-
-  const remove = useMutation({
-    mutationFn: deleteTable,
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["tables"] });
-      showToast("success", "Deleted");
-      setDeleteId(null);
-    },
-    onError: () => showToast("error", "Delete failed"),
-  });
+  const areas = useQuery({ queryKey: QUERY_KEYS.SEATING_AREAS, queryFn: getSeatingAreas });
+  const { form, setForm, save, remove } = crud;
 
   const onSubmit = (e) => {
     e.preventDefault();
     if (!form.name.trim() || !form.seating_area_id) {
       return showToast("error", "Name and seating area are required");
     }
-    save.mutate();
+    save.mutate({
+      name: form.name,
+      seating_area_id: Number(form.seating_area_id),
+    });
   };
 
   return (
@@ -74,34 +55,33 @@ export default function TablesPage() {
           selectValue={form.seating_area_id}
           onSelectChange={(v) => setForm({ ...form, seating_area_id: v })}
           options={areas.data ?? []}
-          editing={Boolean(editingId)}
-          onCancel={() => { setEditingId(null); setForm(empty); }}
+          editing={Boolean(crud.editingId)}
+          onCancel={crud.resetForm}
           pending={save.isPending}
         />
       </form>
       <ActionTable
-        columns={columns}
-        rows={tables.data ?? []}
-        isLoading={tables.isLoading}
-        error={tables.error}
-        onEdit={(row) => {
-          setEditingId(row.id);
-          setForm({
+        columns={COLUMNS}
+        rows={crud.list.data ?? []}
+        isLoading={crud.list.isLoading}
+        error={crud.list.error}
+        onEdit={(row) =>
+          crud.startEdit(row.id, {
             name: row.name,
             seating_area_id: String(row.seating_area_id),
-          });
-        }}
-        onDelete={setDeleteId}
+          })
+        }
+        onDelete={crud.setDeleteId}
       />
       <ConfirmationModal
-        open={deleteId != null}
-        onOpenChange={(open) => { if (!open) setDeleteId(null); }}
+        open={crud.deleteId != null}
+        onOpenChange={(open) => { if (!open) crud.setDeleteId(null); }}
         title="Delete table?"
         description="This cannot be undone."
         confirmLabel="Delete"
         confirmVariant="destructive"
         loading={remove.isPending}
-        onConfirm={() => remove.mutate(deleteId)}
+        onConfirm={() => remove.mutate(crud.deleteId)}
       />
     </div>
   );

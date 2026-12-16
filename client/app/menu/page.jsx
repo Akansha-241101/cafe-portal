@@ -1,67 +1,49 @@
 "use client";
 
-import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import ConfirmationModal from "@/components/ConfirmationModal";
 import PageHeader from "@/components/PageHeader";
-import ActionTable from "../components/ActionTable";
-import LinkedResourceForm from "../components/LinkedResourceForm";
+import ActionTable from "@/components/crud/ActionTable";
+import LinkedResourceForm from "@/components/crud/LinkedResourceForm";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { showToast } from "@/lib/showToast";
+import { QUERY_KEYS } from "@/constants/queryKeys";
+import { useResourceCrud } from "@/hooks/useResourceCrud";
+import { formatPrice } from "@/utils/formatPrice";
+import { showToast } from "@/utils/showToast";
 import {
   getMenuItems, createMenuItem, updateMenuItem, deleteMenuItem, getCategories,
-} from "../../services";
+} from "@/services";
 
-const empty = { name: "", price: "", category_id: "" };
-const columns = [
+const EMPTY_FORM = { name: "", price: "", category_id: "" };
+const COLUMNS = [
   { key: "name", label: "Item", render: (r) => r.name },
   { key: "category", label: "Category", render: (r) => r.category_name },
-  { key: "price", label: "Price", render: (r) => `₹${r.price}` },
+  { key: "price", label: "Price", render: (r) => formatPrice(r.price) },
 ];
 
 export default function MenuPage() {
-  const qc = useQueryClient();
-  const [form, setForm] = useState(empty);
-  const [editingId, setEditingId] = useState(null);
-  const [deleteId, setDeleteId] = useState(null);
-  const items = useQuery({ queryKey: ["menu-items"], queryFn: getMenuItems });
-  const categories = useQuery({ queryKey: ["categories"], queryFn: getCategories });
-
-  const save = useMutation({
-    mutationFn: () => {
-      const payload = {
-        name: form.name,
-        price: Number(form.price),
-        category_id: Number(form.category_id),
-      };
-      return editingId ? updateMenuItem(editingId, payload) : createMenuItem(payload);
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["menu-items"] });
-      showToast("success", editingId ? "Updated" : "Added");
-      setForm(empty);
-      setEditingId(null);
-    },
-    onError: () => showToast("error", "Save failed"),
+  const crud = useResourceCrud({
+    queryKey: QUERY_KEYS.MENU_ITEMS,
+    emptyForm: EMPTY_FORM,
+    listFn: getMenuItems,
+    createFn: createMenuItem,
+    updateFn: updateMenuItem,
+    deleteFn: deleteMenuItem,
   });
-
-  const remove = useMutation({
-    mutationFn: deleteMenuItem,
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["menu-items"] });
-      showToast("success", "Deleted");
-      setDeleteId(null);
-    },
-    onError: () => showToast("error", "Delete failed"),
-  });
+  const categories = useQuery({ queryKey: QUERY_KEYS.CATEGORIES, queryFn: getCategories });
+  const { form, setForm, save, remove } = crud;
 
   const onSubmit = (e) => {
     e.preventDefault();
     if (!form.name.trim() || !form.price || !form.category_id) {
       return showToast("error", "Name, price, and category are required");
     }
-    save.mutate();
+    save.mutate({
+      name: form.name,
+      price: Number(form.price),
+      category_id: Number(form.category_id),
+    });
   };
 
   return (
@@ -78,8 +60,8 @@ export default function MenuPage() {
           selectValue={form.category_id}
           onSelectChange={(v) => setForm({ ...form, category_id: v })}
           options={categories.data ?? []}
-          editing={Boolean(editingId)}
-          onCancel={() => { setEditingId(null); setForm(empty); }}
+          editing={Boolean(crud.editingId)}
+          onCancel={crud.resetForm}
           pending={save.isPending}
         >
           <div className="space-y-2">
@@ -96,25 +78,28 @@ export default function MenuPage() {
         </LinkedResourceForm>
       </form>
       <ActionTable
-        columns={columns}
-        rows={items.data ?? []}
-        isLoading={items.isLoading}
-        error={items.error}
-        onEdit={(row) => {
-          setEditingId(row.id);
-          setForm({ name: row.name, price: String(row.price), category_id: String(row.category_id) });
-        }}
-        onDelete={setDeleteId}
+        columns={COLUMNS}
+        rows={crud.list.data ?? []}
+        isLoading={crud.list.isLoading}
+        error={crud.list.error}
+        onEdit={(row) =>
+          crud.startEdit(row.id, {
+            name: row.name,
+            price: String(row.price),
+            category_id: String(row.category_id),
+          })
+        }
+        onDelete={crud.setDeleteId}
       />
       <ConfirmationModal
-        open={deleteId != null}
-        onOpenChange={(open) => { if (!open) setDeleteId(null); }}
+        open={crud.deleteId != null}
+        onOpenChange={(open) => { if (!open) crud.setDeleteId(null); }}
         title="Delete menu item?"
         description="This cannot be undone."
         confirmLabel="Delete"
         confirmVariant="destructive"
         loading={remove.isPending}
-        onConfirm={() => remove.mutate(deleteId)}
+        onConfirm={() => remove.mutate(crud.deleteId)}
       />
     </div>
   );

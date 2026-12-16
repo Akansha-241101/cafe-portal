@@ -1,33 +1,18 @@
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Providers from "./providers";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import { BRAND } from "@/brand_manifest";
 
 export const metadata = {
-  title: "Coffee Mustache Admin",
-  description: "Minimal cafe admin learning app",
+  title: BRAND.appName,
+  description: BRAND.description,
 };
 
-const themeBoot = `(function(){try{var t=localStorage.getItem("CM-theme");if(t==="light")document.documentElement.classList.remove("dark");else document.documentElement.classList.add("dark");}catch(e){}})();`;
-
+// suppressHydrationWarning: next-themes sets the theme class on <html>
+// before React hydrates, so server and client markup differ on purpose.
 export default function RootLayout({ children }) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
-      suppressHydrationWarning
-    >
-      <body className="min-h-full" suppressHydrationWarning>
-        <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
+    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
+      <body className="min-h-full">
         <Providers>{children}</Providers>
       </body>
     </html>

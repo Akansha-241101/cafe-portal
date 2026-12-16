@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { getOrders } from "../../services";
 import PlaceOrderPanel from "./PlaceOrderPanel";
 import PageHeader from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -10,10 +9,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
+import { QUERY_KEYS } from "@/constants/queryKeys";
+import { ROUTES } from "@/constants/routes";
+import { getOrders } from "@/services";
 
 export default function OrdersPage() {
   const { data = [], isLoading, error } = useQuery({
-    queryKey: ["orders"],
+    queryKey: QUERY_KEYS.ORDERS,
     queryFn: () => getOrders(),
   });
 
@@ -28,7 +30,7 @@ export default function OrdersPage() {
         <CardContent className="pt-6">
           {isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
           {error ? <p className="text-sm text-destructive">Failed to load orders</p> : null}
-          {!isLoading && data.length === 0 ? (
+          {!isLoading && !error && data.length === 0 ? (
             <p className="text-sm text-muted-foreground">No orders yet.</p>
           ) : null}
           {data.length > 0 ? (
@@ -49,7 +51,7 @@ export default function OrdersPage() {
                     <TableCell className="capitalize">{order.status}</TableCell>
                     <TableCell className="text-right">
                       <Button asChild variant="outline" size="sm">
-                        <Link href={`/orders/${order.id}`}>View</Link>
+                        <Link href={ROUTES.ORDER_BILL(order.id)}>View</Link>
                       </Button>
                     </TableCell>
                   </TableRow>

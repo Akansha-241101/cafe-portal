@@ -1,4 +1,5 @@
-const BASE = "http://localhost:4000";
+// Backend base URL comes from client/.env.local (see .env.example).
+const BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 export const REQUEST_TYPE = {
   GET: "get",

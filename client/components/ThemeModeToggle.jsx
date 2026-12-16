@@ -1,12 +1,13 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
-import { useTheme } from "../providers/themeContext";
+import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
 
+// Icons switch with the `dark` class via CSS, so the server and client
+// render the same markup and there is no hydration mismatch.
 export default function ThemeModeToggle({ className }) {
-  const { isDarkMode, setDarkMode } = useTheme();
-  const Icon = isDarkMode ? Sun : Moon;
+  const { resolvedTheme, setTheme } = useTheme();
 
   return (
     <Button
@@ -14,10 +15,11 @@ export default function ThemeModeToggle({ className }) {
       variant="ghost"
       size="icon-lg"
       className={className}
-      aria-label={isDarkMode ? "Switch to light theme" : "Switch to dark theme"}
-      onClick={() => setDarkMode(!isDarkMode)}
+      aria-label="Toggle dark mode"
+      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
     >
-      <Icon aria-hidden="true" />
+      <Sun className="hidden dark:block" aria-hidden="true" />
+      <Moon className="dark:hidden" aria-hidden="true" />
     </Button>
   );
 }

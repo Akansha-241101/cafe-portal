@@ -1,9 +1,11 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCartStore } from "../../store/useCartStore";
-import { createOrder, getMenuItems, getTables } from "../../services";
-import { showToast } from "@/lib/showToast";
+import { useCartStore } from "@/store/useCartStore";
+import { createOrder, getMenuItems, getTables } from "@/services";
+import { QUERY_KEYS } from "@/constants/queryKeys";
+import { formatPrice } from "@/utils/formatPrice";
+import { showToast } from "@/utils/showToast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -15,8 +17,8 @@ export default function PlaceOrderPanel() {
   const qc = useQueryClient();
   const { tableId, items, setTableId, addItem, setQuantity, removeItem, clear } =
     useCartStore();
-  const tables = useQuery({ queryKey: ["tables"], queryFn: getTables });
-  const menu = useQuery({ queryKey: ["menu-items"], queryFn: getMenuItems });
+  const tables = useQuery({ queryKey: QUERY_KEYS.TABLES, queryFn: getTables });
+  const menu = useQuery({ queryKey: QUERY_KEYS.MENU_ITEMS, queryFn: getMenuItems });
 
   const place = useMutation({
     mutationFn: () =>
@@ -29,7 +31,7 @@ export default function PlaceOrderPanel() {
       }),
     onSuccess: () => {
       clear();
-      qc.invalidateQueries({ queryKey: ["orders"] });
+      qc.invalidateQueries({ queryKey: QUERY_KEYS.ORDERS });
       showToast("success", "Order placed");
     },
     onError: () => showToast("error", "Place order failed"),
@@ -45,7 +47,7 @@ export default function PlaceOrderPanel() {
           value={tableId ? String(tableId) : ""}
           onValueChange={(v) => setTableId(v)}
         >
-          <SelectTrigger className="w-full max-w-sm">
+          <SelectTrigger className="w-full max-w-sm" aria-label="Table">
             <SelectValue placeholder="Select table" />
           </SelectTrigger>
           <SelectContent>
@@ -72,7 +74,7 @@ export default function PlaceOrderPanel() {
               }
             >
               <span>{m.name}</span>
-              <span className="text-muted-foreground">₹{m.price}</span>
+              <span className="text-muted-foreground">{formatPrice(m.price)}</span>
             </button>
           ))}
         </div>
@@ -85,6 +87,7 @@ export default function PlaceOrderPanel() {
                 className="w-16"
                 type="number"
                 min="1"
+                aria-label={`Quantity for ${row.name}`}
                 value={row.quantity}
                 onChange={(e) => setQuantity(row.menuItemId, e.target.value)}
               />

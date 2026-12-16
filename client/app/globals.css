@@ -4,6 +4,13 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Design tokens. Brand colours (background, foreground, primary, secondary,
+ * destructive and their foregrounds) and the font stacks mirror
+ * brand_manifest.js, which is the source of truth: change both together.
+ * The other tokens are UI shades used by shadcn/ui components.
+ */
+
 :root {
   --background: #f9f9f9;
   --foreground: #202020;
@@ -195,5 +202,17 @@
   }
   button {
     cursor: pointer;
+  }
+}
+
+/* Respect the user's reduced-motion setting for every animation and transition. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

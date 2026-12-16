@@ -1,42 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
+import { BRAND } from "@/brand_manifest";
 import { NAV_ITEMS } from "@/constants/nav";
-import {
-  readSidebarCollapsed,
-  writeSidebarCollapsed,
-} from "@/lib/sidebarStorage";
+import { ROUTES } from "@/constants/routes";
+import { useSidebarCollapsed } from "@/hooks/useSidebarCollapsed";
+import { isActivePath } from "@/utils/isActivePath";
 import { Button } from "@/components/ui/button";
 import AppSidebar from "./AppSidebar";
 import MobileNav from "./MobileNav";
 import ThemeModeToggle from "./ThemeModeToggle";
 
 function titleForPath(pathname) {
-  if (pathname.startsWith("/orders/")) return "Bill";
-  const match = NAV_ITEMS.find((item) =>
-    item.href === "/" ? pathname === "/" : pathname.startsWith(item.href),
-  );
+  if (pathname.startsWith(`${ROUTES.ORDERS}/`)) return "Bill";
+  const match = NAV_ITEMS.find((item) => isActivePath(pathname, item.href));
   return match?.label ?? "Admin";
 }
 
 export default function AppShell({ children }) {
   const pathname = usePathname();
   const title = titleForPath(pathname);
-  const [collapsed, setCollapsed] = useState(false);
-
-  useEffect(() => {
-    setCollapsed(readSidebarCollapsed());
-  }, []);
-
-  const toggleSidebar = () => {
-    setCollapsed((prev) => {
-      const next = !prev;
-      writeSidebarCollapsed(next);
-      return next;
-    });
-  };
+  const { collapsed, toggleCollapsed } = useSidebarCollapsed();
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
@@ -49,13 +34,13 @@ export default function AppShell({ children }) {
             size="icon"
             className="hidden rounded-xl border border-border md:inline-flex"
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            onClick={toggleSidebar}
+            onClick={toggleCollapsed}
           >
             <Menu className="size-4" aria-hidden="true" />
           </Button>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm text-muted-foreground md:hidden">
-              Coffee Mustache Admin
+              {BRAND.appName}
             </p>
             <h1 className="truncate text-lg font-semibold tracking-tight">
               {title}

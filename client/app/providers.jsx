@@ -1,26 +1,33 @@
 "use client";
 
 import { Suspense, useState } from "react";
+import { ThemeProvider } from "next-themes";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/sonner";
-import ThemeProvider from "../providers/ThemeProvider";
 import AppShell from "@/components/AppShell";
+import { STORAGE_KEYS } from "@/constants/storageKeys";
+
+function createQueryClient() {
+  return new QueryClient({
+    defaultOptions: {
+      queries: {
+        retry: 1,
+        refetchOnWindowFocus: false,
+      },
+    },
+  });
+}
 
 export default function Providers({ children }) {
-  const [queryClient] = useState(
-    () =>
-      new QueryClient({
-        defaultOptions: {
-          queries: {
-            retry: 1,
-            refetchOnWindowFocus: false,
-          },
-        },
-      }),
-  );
+  const [queryClient] = useState(createQueryClient);
 
   return (
-    <ThemeProvider>
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="dark"
+      enableSystem={false}
+      storageKey={STORAGE_KEYS.THEME}
+    >
       <QueryClientProvider client={queryClient}>
         <Suspense
           fallback={

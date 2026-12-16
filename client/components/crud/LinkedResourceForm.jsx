@@ -8,6 +8,8 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 
+// Form card with a name input, optional extra fields (children) and a select
+// that links the record to a parent (e.g. table -> seating area).
 export default function LinkedResourceForm({
   formId,
   nameLabel,
@@ -37,9 +39,9 @@ export default function LinkedResourceForm({
         </div>
         {children}
         <div className="space-y-2">
-          <Label>{selectLabel}</Label>
+          <Label htmlFor={`${formId}-select`}>{selectLabel}</Label>
           <Select value={selectValue} onValueChange={onSelectChange}>
-            <SelectTrigger className="w-full">
+            <SelectTrigger id={`${formId}-select`} className="w-full">
               <SelectValue placeholder={selectPlaceholder} />
             </SelectTrigger>
             <SelectContent>

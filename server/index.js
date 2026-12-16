@@ -4,9 +4,10 @@ import cors from "cors";
 import pg from "pg";
 
 const app = express();
-const PORT = 4000;
+const PORT = process.env.PORT || 4000;
+const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || "http://localhost:3000";
 
-app.use(cors({ origin: "http://localhost:3000" }));
+app.use(cors({ origin: CLIENT_ORIGIN }));
 app.use(express.json());
 
 const pool = new pg.Pool({

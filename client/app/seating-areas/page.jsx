@@ -1,19 +1,20 @@
 "use client";
 
-import NameCrud from "../components/NameCrud";
+import NameCrud from "@/components/crud/NameCrud";
+import { QUERY_KEYS } from "@/constants/queryKeys";
 import {
   getSeatingAreas,
   createSeatingArea,
   updateSeatingArea,
   deleteSeatingArea,
-} from "../../services";
+} from "@/services";
 
 export default function SeatingAreasPage() {
   return (
     <NameCrud
       title="Seating Areas"
       description="Indoor, outdoor, smoking, and more."
-      queryKey="seating-areas"
+      queryKey={QUERY_KEYS.SEATING_AREAS}
       listFn={getSeatingAreas}
       createFn={createSeatingArea}
       updateFn={updateSeatingArea}

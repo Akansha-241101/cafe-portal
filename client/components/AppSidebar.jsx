@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Coffee } from "lucide-react";
+import { BRAND } from "@/brand_manifest";
 import { NAV_ITEMS } from "@/constants/nav";
 import { cn } from "@/lib/utils";
+import { isActivePath } from "@/utils/isActivePath";
 
 export default function AppSidebar({ collapsed }) {
   const pathname = usePathname();
@@ -25,7 +27,7 @@ export default function AppSidebar({ collapsed }) {
         <Coffee className="size-5 shrink-0 text-primary" aria-hidden="true" />
         {!collapsed ? (
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">Coffee Mustache</p>
+            <p className="truncate text-sm font-semibold">{BRAND.name}</p>
             <p className="truncate text-xs text-muted-foreground">Admin</p>
           </div>
         ) : null}
@@ -33,14 +35,12 @@ export default function AppSidebar({ collapsed }) {
       <nav className={cn("flex flex-1 flex-col gap-1.5", collapsed ? "p-3" : "p-4")}>
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
-          const active =
-            item.href === "/"
-              ? pathname === "/"
-              : pathname.startsWith(item.href);
+          const active = isActivePath(pathname, item.href);
           return (
             <Link
               key={item.href}
               href={item.href}
+              aria-current={active ? "page" : undefined}
               title={collapsed ? item.label : undefined}
               className={cn(
                 "relative flex items-center rounded-2xl text-sm font-medium transition",

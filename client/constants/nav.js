@@ -6,12 +6,13 @@ import {
   Table2,
   ClipboardList,
 } from "lucide-react";
+import { ROUTES } from "./routes";
 
 export const NAV_ITEMS = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/categories", label: "Categories", icon: Tags },
-  { href: "/menu", label: "Menu", icon: UtensilsCrossed },
-  { href: "/seating-areas", label: "Seating", icon: Armchair },
-  { href: "/tables", label: "Tables", icon: Table2 },
-  { href: "/orders", label: "Orders", icon: ClipboardList },
+  { href: ROUTES.DASHBOARD, label: "Dashboard", icon: LayoutDashboard },
+  { href: ROUTES.CATEGORIES, label: "Categories", icon: Tags },
+  { href: ROUTES.MENU, label: "Menu", icon: UtensilsCrossed },
+  { href: ROUTES.SEATING_AREAS, label: "Seating", icon: Armchair },
+  { href: ROUTES.TABLES, label: "Tables", icon: Table2 },
+  { href: ROUTES.ORDERS, label: "Orders", icon: ClipboardList },
 ];
