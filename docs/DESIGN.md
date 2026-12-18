@@ -3,47 +3,58 @@
 The design system as it exists today. Brand values live in [`client/brand_manifest.js`](../client/brand_manifest.js); tokens live in `client/app/globals.css`.
 
 ## Direction
-- A quiet, warm admin tool for cafe staff: coffee-brown and cream on neutral greys, little decoration.
-- **Dark theme is the default.** Light mode: brown primary on near-white. Dark mode: cream primary on near-black.
-- Built around the waiter's main journey: **Dashboard → New order → Bill → Mark closed → Dashboard**.
+- A quiet, warm admin tool for cafe staff: coffee-brown and cream accents on neutral greys and blacks, little decoration.
+- **Dark theme is the default.** Light mode: brown primary on near-white. Dark mode: cream primary on neutral black surfaces, darkest at the page and stepping lighter: `background` #0a0a0a, `sidebar` #101010, `card`/`popover` #141414, `muted` #1c1c1c, `accent` (hover) #242424, `border` #2a2a2a, `input` #333333. No brown tint on surfaces.
+- Built around the waiter's main journey: **see the floor → pick a table → add items → review → bill → close**. Each screen puts the next step first.
+- Character comes from the cafe itself: serif headings like a menu board, and a bill that looks like a paper receipt.
 - shadcn/ui `radix-nova` style, Lucide icons, `--radius: 0.5rem`.
 
 ## Tokens
 - Use Tailwind token classes (`bg-primary`, `text-muted-foreground`, `border-border`…), never raw hex values in components.
 - Brand colours and fonts in `globals.css` mirror the manifest. Change both together.
 - Other tokens (`muted`, `accent`, `card`, `sidebar-*`, `chart-*`, shadows) are UI shades for shadcn components.
-- Typography: system font stacks only (no web fonts). Page titles (one `h1` per page, in `PageHeader`) `text-2xl font-semibold tracking-tight`; descriptions `text-sm text-muted-foreground`.
+- Typography: Google fonts via `next/font` in `app/layout.jsx`, same pairing as the Dayflow project. Young Serif (`font-heading`, weight 400 only, so never add `font-semibold` to it) for page titles, section titles, dialog titles, table names, key numbers and totals; Merriweather (`font-sans`, the default) for everything else; mono only on the receipt lines. One `h1` per page, in `PageHeader`; `h2` in `Section`.
+- `secondary` marks an occupied table or the current page. `primary` is kept for the main action and the selected filter.
 
 ## Layout
-- **Desktop (≥ md):** sticky left sidebar, 256px wide, collapsing to 80px icon-only (state remembered). Sticky header: collapse button, theme toggle.
-- **Mobile:** sidebar hidden; a menu button in the header opens the same navigation in a left shadcn `Sheet`, which closes after choosing a page.
-- Navigation has two groups (`constants/nav.js`): **Service** (Dashboard, Orders) and **Manage** (Menu, Categories, Tables, Seating areas).
-- Content is capped at `max-w-5xl`; the bill at `max-w-2xl`. Add/edit forms open in a dialog.
-- Main actions use button size `lg` or `icon-lg`.
+- **Desktop (≥ md):** sticky left sidebar, 240px wide, collapsing to 64px icon-only (state remembered). It holds the "New order" button, the two nav groups (`constants/nav.js`) and the collapse button.
+- **Header (all sizes):** sticky bar above the page (`AppHeader`). Right side: light/dark `Switch` (sun and moon icons either side), then the user `Avatar`. The avatar is a fixed demo user until auth exists. On mobile the brand also shows on the left.
+- **Mobile:** the header on top and bottom tabs within thumb reach: Dashboard, New order, Orders, Manage. "Manage" opens the setup pages in a bottom `Sheet`.
+- "New order" lives in the navigation, so pages don't repeat it.
+- Content is capped at `max-w-6xl`; lists at `max-w-3xl`; the bill at `max-w-4xl`. Add/edit forms open in a dialog.
+- Main actions use button size `lg` or `icon-lg`. On touch screens these, inputs and selects grow to at least 44px (rule in `globals.css`).
 
 ## Shared components
 | Component | Use |
 |---|---|
-| `PageHeader` | Page title, description, optional actions |
-| `SidebarContent` | Brand and nav links, shared by `AppSidebar` (desktop) and `MobileNav` (sheet) |
-| `StatusMessage` | Every loading, empty and error message, with an optional action or "Try again" |
-| `OrdersTable` | Order rows on the dashboard and Orders page |
-| `NewOrderButton` | Link to `/orders/new` |
+| `PageHeader` | Page title, description, optional back link and actions |
+| `Section` | Titled block inside a page, with optional detail text and action |
+| `StatusMessage` | Every empty and error message, with an optional icon, action or "Try again" |
+| `LoadingSkeleton` | Placeholder blocks in the layout of the content that is loading |
+| `FilterChips` | One-of-many filter: menu categories, order status |
+| `layout/` | `AppShell`, `AppSidebar`, `SidebarLink`, `MobileNav`, `AppHeader`, `ThemeModeToggle` (switch), `UserAvatar` (demo) |
+| `orders/TableFloor`, `orders/TableTile` | Tables by seating area, on the dashboard and in the table picker |
+| `orders/OrderList`, `orders/StatusBadge` | Order rows that open the bill; status in words and an icon |
+| `orders/QuantityStepper` | Add an item and change its quantity, on the menu and in the cart |
 | `crud/FormDialog` | Dialog around every add/edit form |
-| `crud/ActionTable` | List table with edit/delete icon buttons and loading/empty/error states |
-| `crud/DeleteDialog` | Delete confirmation that names the record |
+| `crud/FormField`, `crud/NameField`, `crud/SelectField` | Label, control and inline error |
+| `crud/RecordList`, `crud/GroupedRecords` | Rows with edit and delete, plain or under a heading per parent |
+| `crud/DeleteDialog` | Names the record; explains why when it is in use |
 | `toast` from `sonner` | `toast.success()` and `toast.error()`, shown top-center |
-| `utils/formatPrice` | All prices as `₹120.00` |
-| `utils/formatTime` | `14:05` today, `16 Dec, 14:05` for other days |
+| `utils/formatPrice` | All prices as `₹1,120.00` |
+| `utils/formatTime`, `utils/formatElapsed` | `14:05` or `16 Dec, 14:05`; waiting time such as `25 min` |
 
 ## States
-- Loading: `Loading…` in `text-muted-foreground`.
+- Loading: skeleton blocks; the page title stays in place.
 - Empty: say what is missing and what to do next.
-- Error: `text-destructive` message with a "Try again" button.
+- Error: a short message with a "Try again" button.
 - Status is always written in words ("Free", "Occupied", "Open", "Closed"), never colour alone.
-- Disabled: submit buttons are disabled while a mutation is pending; "Place order" needs a table and at least one item.
+- Forms: errors appear next to the field after the first submit. Server errors appear as a toast and the dialog stays open.
+- Disabled: submit buttons while a mutation is pending; "Place order" needs a table and at least one item, and says so.
+- Prevent mistakes: "Clear" can be undone, closing an order can be reversed, and a record known to be in use explains that instead of offering "Delete".
 
 ## Accessibility and motion
+- A "Skip to content" link comes first on every page.
 - Every input has a label; icon-only buttons have an `aria-label` naming the record ("Edit Latte").
 - Active nav links set `aria-current="page"`.
 - `prefers-reduced-motion` turns off animations and transitions (rule at the end of `globals.css`).
@@ -51,8 +62,10 @@ The design system as it exists today. Brand values live in [`client/brand_manife
 ## Screens
 | Screen | Content |
 |---|---|
-| Dashboard | One-line summary, tables by seating area (free opens New order, occupied opens its newest open bill), open orders |
-| New order | Category buttons, menu items, and the order: table select, quantities, total |
-| Orders | Open orders, then closed orders, each with its total |
-| Bill | Table, time, status, line items, total, "Mark closed" or "Reopen" |
-| Menu / Categories / Tables / Seating areas | List with an Add button; add and edit in a dialog |
+| Dashboard | Free tables, open orders and money to collect; tables by seating area with waiting time and total (free opens New order, occupied opens its newest open bill); open orders, longest wait first. Refreshes every minute |
+| New order | Table picker, category chips, menu rows with quantity buttons; the order sits beside the menu on desktop and behind a "Review order" bar below `lg` |
+| Orders | Open, closed or all, with counts; each row opens its bill |
+| Bill | Receipt (1px `border` outline that follows the torn edge, via the `receipt-outline` utility) with items and total, then "Mark closed" and "New order for this table" (or "Reopen order"), then other open orders at the table |
+| Menu / Tables | Grouped by category / seating area, each group with its own "Add"; tables show free or occupied |
+| Categories / Seating areas | List showing how many items or tables each one has |
+| Not found | Link back to the dashboard |

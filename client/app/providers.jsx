@@ -3,7 +3,7 @@
 import { ThemeProvider } from "next-themes";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/sonner";
-import AppShell from "@/components/AppShell";
+import AppShell from "@/components/layout/AppShell";
 import { STORAGE_KEYS } from "@/constants/storageKeys";
 
 const queryClient = new QueryClient({

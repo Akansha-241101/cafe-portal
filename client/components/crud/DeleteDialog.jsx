@@ -8,28 +8,41 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-// Delete confirmation that names the record.
-export default function DeleteDialog({ name, pending, onConfirm, onClose }) {
+// Delete confirmation that names the record. `blockedReason` explains why a
+// record that is in use can't be deleted, instead of letting the delete fail.
+export default function DeleteDialog({
+  name,
+  blockedReason,
+  pending,
+  onConfirm,
+  onClose,
+}) {
   return (
     <Dialog open onOpenChange={onClose}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Delete {name}?</DialogTitle>
-          <DialogDescription>This cannot be undone.</DialogDescription>
+          <DialogTitle>
+            {blockedReason ? `${name} is in use` : `Delete ${name}?`}
+          </DialogTitle>
+          <DialogDescription>
+            {blockedReason ?? "This cannot be undone."}
+          </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button type="button" variant="outline" size="lg" onClick={onClose}>
-            Cancel
+            {blockedReason ? "Close" : "Cancel"}
           </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            size="lg"
-            disabled={pending}
-            onClick={onConfirm}
-          >
-            {pending ? "Deleting…" : "Delete"}
-          </Button>
+          {blockedReason ? null : (
+            <Button
+              type="button"
+              variant="destructive"
+              size="lg"
+              disabled={pending}
+              onClick={onConfirm}
+            >
+              {pending ? "Deleting…" : "Delete"}
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

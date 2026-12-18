@@ -2,120 +2,77 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { useQuery } from "@tanstack/react-query";
+import { ReceiptText } from "lucide-react";
+import BillActions from "./BillActions";
+import Receipt from "./Receipt";
+import LoadingSkeleton from "@/components/LoadingSkeleton";
 import PageHeader from "@/components/PageHeader";
+import Section from "@/components/Section";
 import StatusMessage from "@/components/StatusMessage";
-import { Badge } from "@/components/ui/badge";
+import OrderList from "@/components/orders/OrderList";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { QUERY_KEYS } from "@/constants/queryKeys";
 import { ROUTES } from "@/constants/routes";
-import { getBill, updateOrder } from "@/services";
-import { formatPrice } from "@/utils/formatPrice";
-import { formatTime } from "@/utils/formatTime";
+import { getBill, getOrders } from "@/services";
+
+const NOT_FOUND = 404;
 
 export default function OrderBillPage() {
   const { id } = useParams();
-  const queryClient = useQueryClient();
   const bill = useQuery({
     queryKey: QUERY_KEYS.BILL(id),
     queryFn: () => getBill(id),
   });
+  const orders = useQuery({ queryKey: QUERY_KEYS.ORDERS, queryFn: getOrders });
 
-  const changeStatus = useMutation({
-    mutationFn: (status) => updateOrder(id, { status }),
-    onSuccess: (order) => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.BILL(id) });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.ORDERS });
-      toast.success(
-        order.status === "closed" ? "Order closed" : "Order reopened",
-      );
-    },
-    onError: () => toast.error("Couldn't update the order. Please try again."),
-  });
-
-  if (bill.isLoading) return <StatusMessage text="Loading bill…" />;
-  if (bill.error) {
+  if (bill.isLoading) {
+    return <LoadingSkeleton count={1} itemClassName="h-96 max-w-md" />;
+  }
+  if (bill.error?.response?.status === NOT_FOUND) {
     return (
-      <StatusMessage text="Couldn't load this bill." onRetry={bill.refetch} />
+      <StatusMessage
+        icon={ReceiptText}
+        title={`There's no order #${id}`}
+        action={
+          <Button asChild size="lg">
+            <Link href={ROUTES.ORDERS}>See all orders</Link>
+          </Button>
+        }
+      />
+    );
+  }
+  if (!bill.data) {
+    return (
+      <StatusMessage title="Couldn't load this bill" onRetry={bill.refetch} />
     );
   }
 
   const { order, items, total } = bill.data;
-  const isOpen = order.status === "open";
+  // A table can have more than one open bill, so show the others here.
+  const otherOrders = (orders.data ?? []).filter(
+    (row) =>
+      row.table_id === order.table_id &&
+      row.status === "open" &&
+      row.id !== order.id,
+  );
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="max-w-4xl space-y-6">
       <PageHeader
         heading={`Bill for ${order.table_name}`}
-        description={`Order #${order.id} · Placed ${formatTime(order.created_at)}`}
-        actions={
-          <Badge
-            variant={isOpen ? "secondary" : "outline"}
-            className="capitalize"
-          >
-            {order.status}
-          </Badge>
-        }
+        back={{ href: ROUTES.ORDERS, label: "Orders" }}
       />
-      <Card>
-        <CardContent className="space-y-4">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Item</TableHead>
-                <TableHead className="text-right">Qty</TableHead>
-                <TableHead className="text-right">Price</TableHead>
-                <TableHead className="text-right">Amount</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {items.map((row) => (
-                <TableRow key={row.id}>
-                  <TableCell className="whitespace-normal">
-                    {row.name}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {row.quantity}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {formatPrice(row.unit_price)}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {formatPrice(row.line_total)}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-          <p className="flex justify-between border-t px-2 pt-4 text-xl font-semibold">
-            <span>Total</span>
-            <span className="tabular-nums">{formatPrice(total)}</span>
-          </p>
-        </CardContent>
-      </Card>
-      <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
-        <Button asChild variant="outline" size="lg">
-          <Link href={ROUTES.DASHBOARD}>Back to dashboard</Link>
-        </Button>
-        <Button
-          type="button"
-          size="lg"
-          variant={isOpen ? "default" : "outline"}
-          disabled={changeStatus.isPending}
-          onClick={() => changeStatus.mutate(isOpen ? "closed" : "open")}
-        >
-          {isOpen ? "Mark closed" : "Reopen"}
-        </Button>
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,28rem)_1fr]">
+        <Receipt order={order} items={items} total={total} />
+        <div className="space-y-8">
+          <BillActions order={order} />
+          {otherOrders.length > 0 ? (
+            <Section title={`Also open at ${order.table_name}`}>
+              <OrderList orders={otherOrders} />
+            </Section>
+          ) : null}
+        </div>
       </div>
     </div>
   );

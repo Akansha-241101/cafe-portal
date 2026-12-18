@@ -26,3 +26,6 @@ export const useCartStore = create((set, get) => ({
 
   clear: () => set({ tableId: null, items: [] }),
 }));
+
+export const getCartTotal = (items) =>
+  items.reduce((sum, row) => sum + row.unitPrice * row.quantity, 0);

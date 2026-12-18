@@ -3,12 +3,12 @@
 A minimal cafe admin learning app. Waiters manage the menu, seating and tables, take orders through a cart, and view simple bills. There's no auth and no payments, by design.
 
 ## Key features
-- Dashboard with counts and recent orders
+- Dashboard with the floor (free and occupied tables), open orders and the amount to collect
 - Menu categories and menu items (with prices)
 - Seating areas and tables
-- Cart → place order for a table → orders list
-- Bill per order (line totals and grand total), with "Mark closed"
-- Light and dark themes, collapsible sidebar, mobile nav
+- Pick a table → add items → review → place order
+- Receipt-style bill per order, with "Mark closed" and "Reopen order"
+- Light and dark themes, collapsible sidebar, bottom tabs on mobile
 
 ## Stack
 | Part | Tech |

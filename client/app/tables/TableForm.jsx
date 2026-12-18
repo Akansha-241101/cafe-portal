@@ -1,17 +1,9 @@
 import { useState } from "react";
-import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import FormDialog from "@/components/crud/FormDialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import NameField from "@/components/crud/NameField";
+import SelectField from "@/components/crud/SelectField";
 import { QUERY_KEYS } from "@/constants/queryKeys";
 import { ROUTES } from "@/constants/routes";
 import { createTable, getSeatingAreas, updateTable } from "@/services";
@@ -21,6 +13,7 @@ export default function TableForm({ table, onClose }) {
   const queryClient = useQueryClient();
   const [name, setName] = useState(table.name ?? "");
   const [areaId, setAreaId] = useState(String(table.seating_area_id ?? ""));
+  const [submitted, setSubmitted] = useState(false);
 
   const areas = useQuery({
     queryKey: QUERY_KEYS.SEATING_AREAS,
@@ -41,49 +34,38 @@ export default function TableForm({ table, onClose }) {
 
   const onSubmit = (e) => {
     e.preventDefault();
-    if (!name.trim() || !areaId)
-      return toast.error("Name and seating area are required");
+    setSubmitted(true);
+    if (!name.trim() || !areaId) return;
     save.mutate({ name, seating_area_id: Number(areaId) });
   };
 
   return (
     <FormDialog
       title={table.id ? "Edit table" : "Add table"}
+      submitLabel={table.id ? "Save changes" : "Add table"}
       pending={save.isPending}
       onSubmit={onSubmit}
       onClose={onClose}
     >
-      <div className="space-y-2">
-        <Label htmlFor="name">Name</Label>
-        <Input
-          id="name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="area">Seating area</Label>
-        <Select value={areaId} onValueChange={setAreaId}>
-          <SelectTrigger id="area" className="w-full">
-            <SelectValue placeholder="Select seating area" />
-          </SelectTrigger>
-          <SelectContent>
-            {areas.data?.map((area) => (
-              <SelectItem key={area.id} value={String(area.id)}>
-                {area.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {areas.error ? (
-          <p className="text-destructive">Couldn&apos;t load seating areas.</p>
-        ) : null}
-        {areas.data?.length === 0 ? (
-          <Link href={ROUTES.SEATING_AREAS} className="text-primary underline">
-            Add a seating area first
-          </Link>
-        ) : null}
-      </div>
+      <NameField
+        value={name}
+        onChange={setName}
+        placeholder="For example, T16"
+        error={submitted && !name.trim() ? "Enter a name." : undefined}
+      />
+      <SelectField
+        id="area"
+        label="Seating area"
+        placeholder="Select seating area"
+        list={areas}
+        emptyLink={{
+          href: ROUTES.SEATING_AREAS,
+          label: "Add a seating area first",
+        }}
+        value={areaId}
+        onChange={setAreaId}
+        error={submitted && !areaId ? "Select a seating area." : undefined}
+      />
     </FormDialog>
   );
 }

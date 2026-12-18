@@ -10,6 +10,7 @@ import {
 // Add/edit dialog. `children` are the form fields.
 export default function FormDialog({
   title,
+  submitLabel,
   pending,
   onSubmit,
   onClose,
@@ -18,7 +19,7 @@ export default function FormDialog({
   return (
     <Dialog open onOpenChange={onClose}>
       <DialogContent aria-describedby={undefined}>
-        <form onSubmit={onSubmit} className="grid gap-4">
+        <form onSubmit={onSubmit} noValidate className="grid gap-5">
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
           </DialogHeader>
@@ -28,7 +29,7 @@ export default function FormDialog({
               Cancel
             </Button>
             <Button type="submit" size="lg" disabled={pending}>
-              {pending ? "Saving…" : "Save"}
+              {pending ? "Saving…" : submitLabel}
             </Button>
           </DialogFooter>
         </form>

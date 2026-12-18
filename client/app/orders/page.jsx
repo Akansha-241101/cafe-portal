@@ -1,62 +1,70 @@
 "use client";
 
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import NewOrderButton from "@/components/NewOrderButton";
-import OrdersTable from "@/components/OrdersTable";
+import { ClipboardList } from "lucide-react";
+import FilterChips from "@/components/FilterChips";
+import LoadingSkeleton from "@/components/LoadingSkeleton";
 import PageHeader from "@/components/PageHeader";
 import StatusMessage from "@/components/StatusMessage";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import OrderList from "@/components/orders/OrderList";
 import { QUERY_KEYS } from "@/constants/queryKeys";
 import { getOrders } from "@/services";
 
+const EMPTY_TITLES = {
+  open: "No open orders",
+  closed: "No closed orders yet",
+  all: "No orders yet",
+};
+
 export default function OrdersPage() {
+  const [filter, setFilter] = useState("open");
   const orders = useQuery({ queryKey: QUERY_KEYS.ORDERS, queryFn: getOrders });
 
-  const all = orders.data ?? [];
-  const sections = [
-    {
-      title: "Open",
-      emptyText: "No open orders.",
-      rows: all.filter((o) => o.status === "open"),
-    },
-    {
-      title: "Closed",
-      emptyText: "No closed orders yet.",
-      rows: all.filter((o) => o.status === "closed"),
-    },
-  ];
+  const renderContent = () => {
+    if (orders.isLoading) return <LoadingSkeleton count={5} />;
+    if (!orders.data) {
+      return (
+        <StatusMessage title="Couldn't load orders" onRetry={orders.refetch} />
+      );
+    }
+
+    const open = orders.data.filter((order) => order.status === "open");
+    const closed = orders.data.filter((order) => order.status === "closed");
+    const visible = { open, closed, all: orders.data }[filter];
+
+    return (
+      <>
+        <FilterChips
+          label="Order status"
+          options={[
+            { value: "open", label: "Open", count: open.length },
+            { value: "closed", label: "Closed", count: closed.length },
+            { value: "all", label: "All", count: orders.data.length },
+          ]}
+          value={filter}
+          onChange={setFilter}
+        />
+        {visible.length > 0 ? (
+          <OrderList orders={visible} showStatus={filter === "all"} />
+        ) : (
+          <StatusMessage
+            icon={ClipboardList}
+            title={EMPTY_TITLES[filter]}
+            text="Orders you place show up here."
+          />
+        )}
+      </>
+    );
+  };
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-3xl space-y-6">
       <PageHeader
         heading="Orders"
-        description="Every order, newest first."
-        actions={<NewOrderButton />}
+        description="Newest first. Tap an order to see its bill."
       />
-      {orders.isLoading ? <StatusMessage text="Loading…" /> : null}
-      {orders.error ? (
-        <StatusMessage text="Couldn't load orders." onRetry={orders.refetch} />
-      ) : null}
-      {orders.isSuccess
-        ? sections.map((section) => (
-            <Card key={section.title}>
-              <CardHeader>
-                <CardTitle>
-                  <h2>
-                    {section.title} ({section.rows.length})
-                  </h2>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {section.rows.length > 0 ? (
-                  <OrdersTable orders={section.rows} />
-                ) : (
-                  <StatusMessage text={section.emptyText} />
-                )}
-              </CardContent>
-            </Card>
-          ))
-        : null}
+      {renderContent()}
     </div>
   );
 }

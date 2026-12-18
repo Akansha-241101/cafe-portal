@@ -35,8 +35,26 @@ What's done and what's pending. Tick a box only after it has been tested for rea
 - [x] Manual test: placing an order writes `orders` + `order_items`
 - [x] Manual test: bill total equals the sum of its line items
 - [x] Manual test: data survives a refresh
+- [x] **UI/UX redesign, 13 phases** (UI only: no API, database or dependency changes)
+  - [x] **Phase 1, shared components**: `PageHeader`, `Section`, `StatusMessage`, `StatusBadge`, `FilterChips`, `QuantityStepper`, loading skeletons
+  - [x] **Phase 2, shell**: sidebar with "New order", bottom tab bar on mobile
+  - [x] **Phase 3, dashboard**: key numbers, floor by seating area, open orders with the longest wait first
+  - [x] **Phase 4, new order: table**: table picker that shows free and occupied tables
+  - [x] **Phase 5, new order: menu**: category chips, item cards with inline quantity
+  - [x] **Phase 6, new order: cart**: order panel on desktop, bottom bar and sheet on mobile
+  - [x] **Phase 7, orders**: open, closed and all filter, whole-row links
+  - [x] **Phase 8, bill**: receipt layout, next actions, other open orders at the table
+  - [x] **Phase 9, manage building blocks**: dialogs, form field with inline errors, record row
+  - [x] **Phase 10, menu**: items grouped by category, add straight into a category
+  - [x] **Phase 11, categories and seating areas**: show what each one contains, explain blocked deletes
+  - [x] **Phase 12, tables**: grouped by seating area, show occupied tables
+  - [x] **Phase 13, polish**: not-found page, accessibility, mobile and light theme checks, final verification
+  - [x] Verified in the browser against an in-memory copy of the API (not Neon): order → bill → close → reopen; add, edit and delete on every manage screen; empty, error and not-found states; 320px to 1280px; light and dark. Lint, typecheck and build pass
+  - [x] **Fonts and surfaces**: Young Serif headings and Merriweather body text (as in Dayflow); dark surfaces moved to neutral black shades, light sidebar greys made neutral
+  - [x] **App header**: sticky header with light/dark switch and a demo user avatar (shadcn `switch` and `avatar` added); theme toggle moved out of the sidebar; receipt outlined in the `border` colour
 
 ## Pending
+- [ ] Manual test of the redesigned order journey against Neon
 - [ ] Manual test: delete on each manage screen, including a record that is in use
 - [ ] Manual test against Neon: CRUD for categories, menu, seating areas, tables
 - [ ] Manual test: invalid payloads return 400s without crashing the server

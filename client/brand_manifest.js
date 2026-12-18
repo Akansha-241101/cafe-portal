@@ -29,7 +29,7 @@ export const BRAND = {
       destructive: "#e54d2e",
     },
     dark: {
-      background: "#111111",
+      background: "#0a0a0a",
       foreground: "#eeeeee",
       primary: "#ffe0c2",
       primaryForeground: "#081a1b",
@@ -39,10 +39,12 @@ export const BRAND = {
     },
   },
 
-  // System font stacks (no web fonts are loaded).
+  // Google fonts loaded with next/font in app/layout.jsx: Young Serif for
+  // headings (one weight only), Merriweather for body text.
   fonts: {
-    sans: 'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"',
-    serif: 'ui-serif, Georgia, Cambria, "Times New Roman", Times, serif',
+    heading: '"Young Serif", ui-serif, Georgia, serif',
+    sans: "Merriweather, ui-serif, Georgia, serif",
+    serif: "Merriweather, ui-serif, Georgia, serif",
     mono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
   },
 

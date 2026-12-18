@@ -2,8 +2,7 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import FormDialog from "@/components/crud/FormDialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import NameField from "@/components/crud/NameField";
 import { QUERY_KEYS } from "@/constants/queryKeys";
 import { createSeatingArea, updateSeatingArea } from "@/services";
 
@@ -11,6 +10,7 @@ import { createSeatingArea, updateSeatingArea } from "@/services";
 export default function SeatingAreaForm({ area, onClose }) {
   const queryClient = useQueryClient();
   const [name, setName] = useState(area.name ?? "");
+  const [submitted, setSubmitted] = useState(false);
 
   const save = useMutation({
     mutationFn: (data) =>
@@ -28,25 +28,24 @@ export default function SeatingAreaForm({ area, onClose }) {
 
   const onSubmit = (e) => {
     e.preventDefault();
-    if (!name.trim()) return toast.error("Name is required");
-    save.mutate({ name });
+    setSubmitted(true);
+    if (name.trim()) save.mutate({ name });
   };
 
   return (
     <FormDialog
       title={area.id ? "Edit seating area" : "Add seating area"}
+      submitLabel={area.id ? "Save changes" : "Add seating area"}
       pending={save.isPending}
       onSubmit={onSubmit}
       onClose={onClose}
     >
-      <div className="space-y-2">
-        <Label htmlFor="name">Name</Label>
-        <Input
-          id="name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-      </div>
+      <NameField
+        value={name}
+        onChange={setName}
+        placeholder="For example, Terrace"
+        error={submitted && !name.trim() ? "Enter a name." : undefined}
+      />
     </FormDialog>
   );
 }

@@ -1,17 +1,11 @@
 import { useState } from "react";
-import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import FormDialog from "@/components/crud/FormDialog";
+import FormField from "@/components/crud/FormField";
+import NameField from "@/components/crud/NameField";
+import SelectField from "@/components/crud/SelectField";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { QUERY_KEYS } from "@/constants/queryKeys";
 import { ROUTES } from "@/constants/routes";
 import { createMenuItem, getCategories, updateMenuItem } from "@/services";
@@ -22,6 +16,7 @@ export default function MenuItemForm({ item, onClose }) {
   const [name, setName] = useState(item.name ?? "");
   const [price, setPrice] = useState(item.price ?? "");
   const [categoryId, setCategoryId] = useState(String(item.category_id ?? ""));
+  const [submitted, setSubmitted] = useState(false);
 
   const categories = useQuery({
     queryKey: QUERY_KEYS.CATEGORIES,
@@ -40,11 +35,14 @@ export default function MenuItemForm({ item, onClose }) {
       toast.error(error.response?.data?.error ?? "Couldn't save the menu item"),
   });
 
+  const nameMissing = !name.trim();
+  const priceInvalid = price === "" || Number(price) < 0;
+  const categoryMissing = !categoryId;
+
   const onSubmit = (e) => {
     e.preventDefault();
-    if (!name.trim() || !price || !categoryId) {
-      return toast.error("Name, price and category are required");
-    }
+    setSubmitted(true);
+    if (nameMissing || priceInvalid || categoryMissing) return;
     save.mutate({
       name,
       price: Number(price),
@@ -52,55 +50,48 @@ export default function MenuItemForm({ item, onClose }) {
     });
   };
 
+  const priceError =
+    submitted && priceInvalid ? "Enter a price of 0 or more." : undefined;
+
   return (
     <FormDialog
       title={item.id ? "Edit menu item" : "Add menu item"}
+      submitLabel={item.id ? "Save changes" : "Add menu item"}
       pending={save.isPending}
       onSubmit={onSubmit}
       onClose={onClose}
     >
-      <div className="space-y-2">
-        <Label htmlFor="name">Name</Label>
-        <Input
-          id="name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="price">Price (₹)</Label>
+      <NameField
+        value={name}
+        onChange={setName}
+        placeholder="For example, Flat White"
+        error={submitted && nameMissing ? "Enter a name." : undefined}
+      />
+      <FormField id="price" label="Price (₹)" error={priceError}>
         <Input
           id="price"
+          className="h-9"
           type="number"
+          inputMode="decimal"
           min="0"
           step="0.01"
+          placeholder="0.00"
           value={price}
           onChange={(e) => setPrice(e.target.value)}
+          aria-invalid={Boolean(priceError)}
+          aria-describedby={priceError ? "price-error" : undefined}
         />
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="category">Category</Label>
-        <Select value={categoryId} onValueChange={setCategoryId}>
-          <SelectTrigger id="category" className="w-full">
-            <SelectValue placeholder="Select category" />
-          </SelectTrigger>
-          <SelectContent>
-            {categories.data?.map((category) => (
-              <SelectItem key={category.id} value={String(category.id)}>
-                {category.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {categories.error ? (
-          <p className="text-destructive">Couldn&apos;t load categories.</p>
-        ) : null}
-        {categories.data?.length === 0 ? (
-          <Link href={ROUTES.CATEGORIES} className="text-primary underline">
-            Add a category first
-          </Link>
-        ) : null}
-      </div>
+      </FormField>
+      <SelectField
+        id="category"
+        label="Category"
+        placeholder="Select category"
+        list={categories}
+        emptyLink={{ href: ROUTES.CATEGORIES, label: "Add a category first" }}
+        value={categoryId}
+        onChange={setCategoryId}
+        error={submitted && categoryMissing ? "Select a category." : undefined}
+      />
     </FormDialog>
   );
 }

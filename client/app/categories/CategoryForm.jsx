@@ -2,8 +2,7 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import FormDialog from "@/components/crud/FormDialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import NameField from "@/components/crud/NameField";
 import { QUERY_KEYS } from "@/constants/queryKeys";
 import { createCategory, updateCategory } from "@/services";
 
@@ -11,6 +10,7 @@ import { createCategory, updateCategory } from "@/services";
 export default function CategoryForm({ category, onClose }) {
   const queryClient = useQueryClient();
   const [name, setName] = useState(category.name ?? "");
+  const [submitted, setSubmitted] = useState(false);
 
   const save = useMutation({
     mutationFn: (data) =>
@@ -21,30 +21,31 @@ export default function CategoryForm({ category, onClose }) {
       onClose();
     },
     onError: (error) =>
-      toast.error(error.response?.data?.error ?? "Couldn't save the category"),
+      toast.error(
+        error.response?.data?.error ?? "Couldn't save the category",
+      ),
   });
 
   const onSubmit = (e) => {
     e.preventDefault();
-    if (!name.trim()) return toast.error("Name is required");
-    save.mutate({ name });
+    setSubmitted(true);
+    if (name.trim()) save.mutate({ name });
   };
 
   return (
     <FormDialog
       title={category.id ? "Edit category" : "Add category"}
+      submitLabel={category.id ? "Save changes" : "Add category"}
       pending={save.isPending}
       onSubmit={onSubmit}
       onClose={onClose}
     >
-      <div className="space-y-2">
-        <Label htmlFor="name">Name</Label>
-        <Input
-          id="name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-      </div>
+      <NameField
+        value={name}
+        onChange={setName}
+        placeholder="For example, Coffee"
+        error={submitted && !name.trim() ? "Enter a name." : undefined}
+      />
     </FormDialog>
   );
 }

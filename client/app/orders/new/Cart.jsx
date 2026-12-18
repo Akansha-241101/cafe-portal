@@ -1,34 +1,23 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import CartItem from "./CartItem";
+import TablePicker from "./TablePicker";
+import QuantityStepper from "@/components/orders/QuantityStepper";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { QUERY_KEYS } from "@/constants/queryKeys";
 import { ROUTES } from "@/constants/routes";
-import { createOrder, getTables } from "@/services";
-import { useCartStore } from "@/store/useCartStore";
+import { createOrder } from "@/services";
+import { getCartTotal, useCartStore } from "@/store/useCartStore";
 import { formatPrice } from "@/utils/formatPrice";
 
+// The order being built: table, items, total and "Place order". Shown beside
+// the menu on desktop and inside CartBar's sheet on mobile.
 export default function Cart() {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { tableId, items, setTableId, clear } = useCartStore();
-  const tables = useQuery({ queryKey: QUERY_KEYS.TABLES, queryFn: getTables });
-  const total = items.reduce(
-    (sum, row) => sum + row.unitPrice * row.quantity,
-    0,
-  );
+  const { tableId, items, clear } = useCartStore();
 
   const place = useMutation({
     mutationFn: () =>
@@ -48,71 +37,80 @@ export default function Cart() {
     onError: () => toast.error("Couldn't place the order. Please try again."),
   });
 
+  const clearWithUndo = () => {
+    clear();
+    toast("Order cleared", {
+      action: {
+        label: "Undo",
+        onClick: () => useCartStore.setState({ tableId, items }),
+      },
+    });
+  };
+
   return (
-    <Card className="lg:sticky lg:top-22">
-      <CardHeader>
-        <CardTitle>
-          <h2>Order</h2>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor="table">Table</Label>
-          <Select
-            value={tableId ? String(tableId) : ""}
-            onValueChange={setTableId}
-          >
-            <SelectTrigger id="table" className="w-full">
-              <SelectValue placeholder="Select table" />
-            </SelectTrigger>
-            <SelectContent>
-              {(tables.data ?? []).map((t) => (
-                <SelectItem key={t.id} value={String(t.id)}>
-                  {t.name} ({t.seating_area_name})
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {tables.error ? (
-            <p className="text-destructive">Couldn&apos;t load tables.</p>
+    <div className="flex min-h-0 flex-1 flex-col text-sm">
+      <div className="space-y-3 p-4">
+        <div className="flex min-h-9 items-center justify-between">
+          <h2 className="font-heading text-lg">This order</h2>
+          {items.length > 0 ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="lg"
+              className="max-lg:mr-8"
+              disabled={place.isPending}
+              onClick={clearWithUndo}
+            >
+              Clear
+            </Button>
           ) : null}
         </div>
-        {items.length === 0 ? (
-          <p className="py-4 text-center text-muted-foreground">
-            No items yet. Tap the menu to add some.
-          </p>
-        ) : (
-          <ul className="divide-y border-y">
-            {items.map((item) => (
-              <CartItem key={item.menuItemId} item={item} />
-            ))}
-          </ul>
-        )}
-        <p className="flex justify-between text-lg font-semibold">
-          <span>Total</span>
-          <span className="tabular-nums">{formatPrice(total)}</span>
+        <TablePicker className="w-full" />
+      </div>
+      {items.length === 0 ? (
+        <p className="border-t px-4 py-10 text-center text-muted-foreground">
+          Items you add from the menu show up here.
         </p>
-        <div className="flex gap-2">
-          <Button
-            type="button"
-            size="lg"
-            className="flex-1"
-            disabled={!tableId || items.length === 0 || place.isPending}
-            onClick={() => place.mutate()}
-          >
-            {place.isPending ? "Placing…" : "Place order"}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="lg"
-            disabled={(!tableId && items.length === 0) || place.isPending}
-            onClick={clear}
-          >
-            Clear
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+      ) : (
+        <ul className="min-h-0 flex-1 divide-y overflow-y-auto border-t px-4">
+          {items.map((item) => (
+            <li
+              key={item.menuItemId}
+              className="flex items-center justify-between gap-3 py-3"
+            >
+              <div className="min-w-0">
+                <p className="font-medium">{item.name}</p>
+                <p className="text-muted-foreground tabular-nums">
+                  {formatPrice(item.unitPrice * item.quantity)}
+                </p>
+              </div>
+              <QuantityStepper item={item} />
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="space-y-3 border-t p-4">
+        <p className="flex items-baseline justify-between font-heading text-xl">
+          <span>Total</span>
+          <span className="tabular-nums">
+            {formatPrice(getCartTotal(items))}
+          </span>
+        </p>
+        <Button
+          type="button"
+          size="lg"
+          className="h-11 w-full text-base"
+          disabled={!tableId || items.length === 0 || place.isPending}
+          onClick={() => place.mutate()}
+        >
+          {place.isPending ? "Placing…" : "Place order"}
+        </Button>
+        {items.length > 0 && !tableId ? (
+          <p className="text-center text-muted-foreground">
+            Choose a table to place this order.
+          </p>
+        ) : null}
+      </div>
+    </div>
   );
 }

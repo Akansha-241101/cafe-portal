@@ -2,40 +2,22 @@
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { Plus, UtensilsCrossed } from "lucide-react";
 import { toast } from "sonner";
 import MenuItemForm from "./MenuItemForm";
+import LoadingSkeleton from "@/components/LoadingSkeleton";
 import PageHeader from "@/components/PageHeader";
-import ActionTable from "@/components/crud/ActionTable";
+import StatusMessage from "@/components/StatusMessage";
 import DeleteDialog from "@/components/crud/DeleteDialog";
+import GroupedRecords from "@/components/crud/GroupedRecords";
 import { Button } from "@/components/ui/button";
 import { QUERY_KEYS } from "@/constants/queryKeys";
 import { deleteMenuItem, getMenuItems } from "@/services";
 import { formatPrice } from "@/utils/formatPrice";
 
-const COLUMNS = [
-  { key: "name", label: "Item", render: (row) => row.name },
-  {
-    key: "category",
-    label: "Category",
-    className: "hidden sm:table-cell",
-    render: (row) => row.category_name,
-  },
-  {
-    key: "price",
-    label: "Price",
-    className: "text-right tabular-nums",
-    render: (row) => formatPrice(row.price),
-  },
-];
-
-const byCategoryThenName = (a, b) =>
-  a.category_name.localeCompare(b.category_name) ||
-  a.name.localeCompare(b.name);
-
 export default function MenuPage() {
   const queryClient = useQueryClient();
-  const [editing, setEditing] = useState(null); // {} when adding, the row when editing
+  const [editing, setEditing] = useState(null); // no id when adding, the row when editing
   const [deleting, setDeleting] = useState(null);
 
   const menu = useQuery({
@@ -57,7 +39,7 @@ export default function MenuPage() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-3xl space-y-6">
       <PageHeader
         heading="Menu"
         description="Items and prices shown when taking an order."
@@ -67,14 +49,27 @@ export default function MenuPage() {
           </Button>
         }
       />
-      <ActionTable
-        columns={COLUMNS}
-        list={menu}
-        rows={[...(menu.data ?? [])].sort(byCategoryThenName)}
-        emptyText="Nothing here yet. Add your first menu item."
-        onEdit={setEditing}
-        onDelete={setDeleting}
-      />
+      {menu.isLoading ? <LoadingSkeleton count={6} /> : null}
+      {menu.error ? (
+        <StatusMessage title="Couldn't load the menu" onRetry={menu.refetch} />
+      ) : null}
+      {menu.data?.length === 0 ? (
+        <StatusMessage
+          icon={UtensilsCrossed}
+          title="No menu items yet"
+          text="Add what you sell, with a price and a category."
+        />
+      ) : null}
+      {menu.data ? (
+        <GroupedRecords
+          rows={menu.data}
+          groupKey="category_name"
+          getDetail={(item) => formatPrice(item.price)}
+          onAdd={(item) => setEditing({ category_id: item.category_id })}
+          onEdit={setEditing}
+          onDelete={setDeleting}
+        />
+      ) : null}
       {editing ? (
         <MenuItemForm item={editing} onClose={() => setEditing(null)} />
       ) : null}
