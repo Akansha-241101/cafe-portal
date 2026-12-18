@@ -10,6 +10,7 @@ export const REQUEST_TYPE = {
 };
 
 export const API_URL = {
+  // Seating areas
   GET_SEATING_AREAS: { url: `${BASE}/seating-areas`, type: REQUEST_TYPE.GET },
   CREATE_SEATING_AREA: {
     url: `${BASE}/seating-areas`,
@@ -23,18 +24,26 @@ export const API_URL = {
     url: `${BASE}/seating-areas`,
     type: REQUEST_TYPE.DELETE,
   },
+
+  // Tables
   GET_TABLES: { url: `${BASE}/tables`, type: REQUEST_TYPE.GET },
   CREATE_TABLE: { url: `${BASE}/tables`, type: REQUEST_TYPE.POST },
   UPDATE_TABLE: { url: `${BASE}/tables`, type: REQUEST_TYPE.PUT },
   DELETE_TABLE: { url: `${BASE}/tables`, type: REQUEST_TYPE.DELETE },
+
+  // Categories
   GET_CATEGORIES: { url: `${BASE}/categories`, type: REQUEST_TYPE.GET },
   CREATE_CATEGORY: { url: `${BASE}/categories`, type: REQUEST_TYPE.POST },
   UPDATE_CATEGORY: { url: `${BASE}/categories`, type: REQUEST_TYPE.PUT },
   DELETE_CATEGORY: { url: `${BASE}/categories`, type: REQUEST_TYPE.DELETE },
+
+  // Menu items
   GET_MENU_ITEMS: { url: `${BASE}/menu-items`, type: REQUEST_TYPE.GET },
   CREATE_MENU_ITEM: { url: `${BASE}/menu-items`, type: REQUEST_TYPE.POST },
   UPDATE_MENU_ITEM: { url: `${BASE}/menu-items`, type: REQUEST_TYPE.PUT },
   DELETE_MENU_ITEM: { url: `${BASE}/menu-items`, type: REQUEST_TYPE.DELETE },
+
+  // Orders and bills
   GET_ORDERS: { url: `${BASE}/orders`, type: REQUEST_TYPE.GET },
   CREATE_ORDER: { url: `${BASE}/orders`, type: REQUEST_TYPE.POST },
   UPDATE_ORDER: { url: `${BASE}/orders`, type: REQUEST_TYPE.PATCH },

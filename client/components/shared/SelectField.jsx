@@ -1,4 +1,5 @@
 import Link from "next/link";
+import FormField from "@/components/shared/FormField";
 import {
   Select,
   SelectContent,
@@ -6,7 +7,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import FormField from "./FormField";
 
 // Picks a parent record by id. `list` is the query that loads the options,
 // `emptyLink` ({ href, label }) is shown when there are none yet.
@@ -20,6 +20,7 @@ export default function SelectField({
   onChange,
   error,
 }) {
+  // Loading the options can fail too, so show that error first
   const message = list.error ? "Couldn't load the options." : error;
 
   return (
@@ -41,11 +42,12 @@ export default function SelectField({
           ))}
         </SelectContent>
       </Select>
-      {list.data?.length === 0 ? (
+      {/* If there are no options yet, link to the page that adds them */}
+      {list.data?.length === 0 && (
         <Link href={emptyLink.href} className="text-primary underline">
           {emptyLink.label}
         </Link>
-      ) : null}
+      )}
     </FormField>
   );
 }

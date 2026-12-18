@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import FormDialog from "@/components/crud/FormDialog";
-import FormField from "@/components/crud/FormField";
-import NameField from "@/components/crud/NameField";
-import SelectField from "@/components/crud/SelectField";
+import FormDialog from "@/components/shared/FormDialog";
+import FormField from "@/components/shared/FormField";
+import NameField from "@/components/shared/NameField";
+import SelectField from "@/components/shared/SelectField";
 import { Input } from "@/components/ui/input";
 import { QUERY_KEYS } from "@/constants/queryKeys";
 import { ROUTES } from "@/constants/routes";
@@ -13,17 +13,22 @@ import { createMenuItem, getCategories, updateMenuItem } from "@/services";
 // Adds a menu item, or edits it when `item` has an id.
 export default function MenuItemForm({ item, onClose }) {
   const queryClient = useQueryClient();
+
   const [name, setName] = useState(item.name ?? "");
   const [price, setPrice] = useState(item.price ?? "");
   const [categoryId, setCategoryId] = useState(String(item.category_id ?? ""));
+
+  // Errors only show after the first submit
   const [submitted, setSubmitted] = useState(false);
 
+  // Get the categories for the select
   const categories = useQuery({
     queryKey: QUERY_KEYS.CATEGORIES,
     queryFn: getCategories,
   });
 
-  const save = useMutation({
+  // Update the menu item if it has an id, otherwise create a new one
+  const saveMutation = useMutation({
     mutationFn: (data) =>
       item.id ? updateMenuItem(item.id, data) : createMenuItem(data),
     onSuccess: () => {
@@ -35,15 +40,17 @@ export default function MenuItemForm({ item, onClose }) {
       toast.error(error.response?.data?.error ?? "Couldn't save the menu item"),
   });
 
+  // Check which fields are not filled in correctly
   const nameMissing = !name.trim();
   const priceInvalid = price === "" || Number(price) < 0;
   const categoryMissing = !categoryId;
 
+  // Check the form, then save
   const onSubmit = (e) => {
     e.preventDefault();
     setSubmitted(true);
     if (nameMissing || priceInvalid || categoryMissing) return;
-    save.mutate({
+    saveMutation.mutate({
       name,
       price: Number(price),
       category_id: Number(categoryId),
@@ -57,7 +64,7 @@ export default function MenuItemForm({ item, onClose }) {
     <FormDialog
       title={item.id ? "Edit menu item" : "Add menu item"}
       submitLabel={item.id ? "Save changes" : "Add menu item"}
-      pending={save.isPending}
+      pending={saveMutation.isPending}
       onSubmit={onSubmit}
       onClose={onClose}
     >

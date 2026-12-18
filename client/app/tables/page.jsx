@@ -4,26 +4,33 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Table2 } from "lucide-react";
 import { toast } from "sonner";
-import TableForm from "./TableForm";
-import LoadingSkeleton from "@/components/LoadingSkeleton";
-import PageHeader from "@/components/PageHeader";
-import StatusMessage from "@/components/StatusMessage";
-import DeleteDialog from "@/components/crud/DeleteDialog";
-import GroupedRecords from "@/components/crud/GroupedRecords";
+import DeleteDialog from "@/components/shared/DeleteDialog";
+import ErrorMessage from "@/components/shared/ErrorMessage";
+import LoadingMessage from "@/components/shared/LoadingMessage";
+import PageHeader from "@/components/shared/PageHeader";
+import StatusMessage from "@/components/shared/StatusMessage";
+import TableArea from "@/components/tables/TableArea";
+import TableForm from "@/components/tables/TableForm";
 import { Button } from "@/components/ui/button";
+import { ORDER_STATUS } from "@/constants/orderStatus";
 import { QUERY_KEYS } from "@/constants/queryKeys";
 import { deleteTable, getOrders, getTables } from "@/services";
-import { ORDER_STATUS } from "@/constants/orderStatus";
 
 export default function TablesPage() {
   const queryClient = useQueryClient();
-  const [editing, setEditing] = useState(null); // no id when adding, the row when editing
+
+  // The open dialogs, null when closed
+  const [editing, setEditing] = useState(null); // no id when adding, the table when editing
   const [deleting, setDeleting] = useState(null);
 
+  // Get the tables using tables api
   const tables = useQuery({ queryKey: QUERY_KEYS.TABLES, queryFn: getTables });
+
+  // Get the orders using orders api
   const orders = useQuery({ queryKey: QUERY_KEYS.ORDERS, queryFn: getOrders });
 
-  const remove = useMutation({
+  // Delete the table, then refresh the list and close the dialog
+  const deleteMutation = useMutation({
     mutationFn: deleteTable,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.TABLES });
@@ -34,14 +41,32 @@ export default function TablesPage() {
       toast.error(error.response?.data?.error ?? "Couldn't delete the table"),
   });
 
-  const ordersOf = (table) =>
-    (orders.data ?? []).filter((order) => order.table_id === table.id);
-  const getDetail = (table) => {
-    if (!orders.data) return null;
-    const occupied = ordersOf(table).some((order) => order.status === ORDER_STATUS.ACTIVE);
-    return occupied ? "Occupied" : "Free";
-  };
+  // While the data is loading, show the loading message
+  if (tables.isPending || orders.isPending) {
+    return <LoadingMessage />;
+  }
 
+  // If the data could not be loaded, show the error message
+  if (tables.isLoadingError || orders.isLoadingError) {
+    return <ErrorMessage title="Couldn't load tables" />;
+  }
+
+  // Group the tables by seating area name
+  const tablesByArea = Object.groupBy(
+    tables.data,
+    (table) => table.seating_area_name,
+  );
+
+  // Get the active orders
+  const activeOrders = orders.data.filter(
+    (order) => order.status === ORDER_STATUS.ACTIVE,
+  );
+
+  // Check if a table has orders. One that has any cannot be deleted
+  const hasOrders = (table) =>
+    orders.data.some((order) => order.table_id === table.id);
+
+  // Render the tables page
   return (
     <div className="max-w-3xl space-y-6">
       <PageHeader
@@ -53,45 +78,41 @@ export default function TablesPage() {
           </Button>
         }
       />
-      {tables.isLoading ? <LoadingSkeleton count={6} /> : null}
-      {tables.error ? (
-        <StatusMessage title="Couldn't load tables" onRetry={tables.refetch} />
-      ) : null}
-      {tables.data?.length === 0 ? (
+      {tables.data.length === 0 && (
         <StatusMessage
           icon={Table2}
           title="No tables yet"
           text="Add a table and say which seating area it is in."
         />
-      ) : null}
-      {tables.data ? (
-        <GroupedRecords
-          rows={tables.data}
-          groupKey="seating_area_name"
-          getDetail={getDetail}
-          onAdd={(table) =>
-            setEditing({ seating_area_id: table.seating_area_id })
+      )}
+      {Object.entries(tablesByArea).map(([areaName, areaTables]) => (
+        <TableArea
+          key={areaName}
+          name={areaName}
+          tables={areaTables}
+          activeOrders={activeOrders}
+          onAdd={() =>
+            setEditing({ seating_area_id: areaTables[0].seating_area_id })
           }
           onEdit={setEditing}
           onDelete={setDeleting}
         />
-      ) : null}
-      {editing ? (
+      ))}
+      {editing && (
         <TableForm table={editing} onClose={() => setEditing(null)} />
-      ) : null}
-      {deleting ? (
+      )}
+      {deleting && (
         <DeleteDialog
           name={deleting.name}
           blockedReason={
-            ordersOf(deleting).length > 0
-              ? "It has orders, and their bills need to keep their table. You can rename it instead."
-              : undefined
+            hasOrders(deleting) &&
+            "It has orders, and their bills need to keep their table. You can rename it instead."
           }
-          pending={remove.isPending}
-          onConfirm={() => remove.mutate(deleting.id)}
+          pending={deleteMutation.isPending}
+          onConfirm={() => deleteMutation.mutate(deleting.id)}
           onClose={() => setDeleting(null)}
         />
-      ) : null}
+      )}
     </div>
   );
 }

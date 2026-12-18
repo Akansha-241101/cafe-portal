@@ -2,14 +2,16 @@
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Armchair } from "lucide-react";
+import { Armchair, Plus } from "lucide-react";
 import { toast } from "sonner";
-import SeatingAreaForm from "./SeatingAreaForm";
-import LoadingSkeleton from "@/components/LoadingSkeleton";
-import PageHeader from "@/components/PageHeader";
-import StatusMessage from "@/components/StatusMessage";
-import DeleteDialog from "@/components/crud/DeleteDialog";
-import RecordList from "@/components/crud/RecordList";
+import SeatingAreaForm from "@/components/seating-areas/SeatingAreaForm";
+import DeleteDialog from "@/components/shared/DeleteDialog";
+import ErrorMessage from "@/components/shared/ErrorMessage";
+import LoadingMessage from "@/components/shared/LoadingMessage";
+import PageHeader from "@/components/shared/PageHeader";
+import RecordList from "@/components/shared/RecordList";
+import RecordRow from "@/components/shared/RecordRow";
+import StatusMessage from "@/components/shared/StatusMessage";
 import { Button } from "@/components/ui/button";
 import { QUERY_KEYS } from "@/constants/queryKeys";
 import { deleteSeatingArea, getSeatingAreas, getTables } from "@/services";
@@ -17,19 +19,25 @@ import { pluralize } from "@/utils/pluralize";
 
 export default function SeatingAreasPage() {
   const queryClient = useQueryClient();
-  const [editing, setEditing] = useState(null); // {} when adding, the row when editing
+
+  // The open dialogs, null when closed
+  const [editing, setEditing] = useState(null); // {} when adding, the area when editing
   const [deleting, setDeleting] = useState(null);
 
+  // Get the seating areas using seating areas api
   const areas = useQuery({
     queryKey: QUERY_KEYS.SEATING_AREAS,
     queryFn: getSeatingAreas,
   });
+
+  // Get the tables using tables api
   const tables = useQuery({
     queryKey: QUERY_KEYS.TABLES,
     queryFn: getTables,
   });
 
-  const remove = useMutation({
+  // Delete the seating area, then refresh the list and close the dialog
+  const deleteMutation = useMutation({
     mutationFn: deleteSeatingArea,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.SEATING_AREAS });
@@ -37,20 +45,24 @@ export default function SeatingAreasPage() {
       setDeleting(null);
     },
     onError: (error) =>
-      toast.error(
-        error.response?.data?.error ?? "Couldn't delete the seating area",
-      ),
+      toast.error(error.response?.data?.error ?? "Couldn't delete the seating area"),
   });
 
-  // How many tables belong to a seating area; undefined until they load.
-  const countOf = (area) =>
-    tables.data?.filter((row) => row.seating_area_id === area.id).length;
-  const getDetail = (area) => {
-    const count = countOf(area);
-    return count === undefined ? null : pluralize(count, "table");
-  };
-  const inUseCount = deleting ? countOf(deleting) : 0;
+  // While the data is loading, show the loading message
+  if (areas.isPending || tables.isPending) {
+    return <LoadingMessage />;
+  }
 
+  // If the data could not be loaded, show the error message
+  if (areas.isLoadingError || tables.isLoadingError) {
+    return <ErrorMessage title="Couldn't load seating areas" />;
+  }
+
+  // Count the tables in a seating area. One that has any cannot be deleted
+  const countTables = (area) =>
+    tables.data.filter((table) => table.seating_area_id === area.id).length;
+
+  // Render the seating areas page
   return (
     <div className="max-w-3xl space-y-6">
       <PageHeader
@@ -62,44 +74,40 @@ export default function SeatingAreasPage() {
           </Button>
         }
       />
-      {areas.isLoading ? <LoadingSkeleton count={4} /> : null}
-      {areas.error ? (
-        <StatusMessage
-          title="Couldn't load seating areas"
-          onRetry={areas.refetch}
-        />
-      ) : null}
-      {areas.data?.length === 0 ? (
+      {areas.data.length > 0 ? (
+        <RecordList>
+          {areas.data.map((area) => (
+            <RecordRow
+              key={area.id}
+              name={area.name}
+              detail={pluralize(countTables(area), "table")}
+              onEdit={() => setEditing(area)}
+              onDelete={() => setDeleting(area)}
+            />
+          ))}
+        </RecordList>
+      ) : (
         <StatusMessage
           icon={Armchair}
           title="No seating areas yet"
           text="Start with one, such as Indoor, then add tables to it."
         />
-      ) : null}
-      {areas.data?.length > 0 ? (
-        <RecordList
-          rows={areas.data}
-          getDetail={getDetail}
-          onEdit={setEditing}
-          onDelete={setDeleting}
-        />
-      ) : null}
-      {editing ? (
+      )}
+      {editing && (
         <SeatingAreaForm area={editing} onClose={() => setEditing(null)} />
-      ) : null}
-      {deleting ? (
+      )}
+      {deleting && (
         <DeleteDialog
           name={deleting.name}
           blockedReason={
-            inUseCount > 0
-              ? `It still has ${pluralize(inUseCount, "table")}. Move or delete those first.`
-              : undefined
+            countTables(deleting) > 0 &&
+            `It still has ${pluralize(countTables(deleting), "table")}. Move or delete those first.`
           }
-          pending={remove.isPending}
-          onConfirm={() => remove.mutate(deleting.id)}
+          pending={deleteMutation.isPending}
+          onConfirm={() => deleteMutation.mutate(deleting.id)}
           onClose={() => setDeleting(null)}
         />
-      ) : null}
+      )}
     </div>
   );
 }

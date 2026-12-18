@@ -27,29 +27,32 @@ The design system as it exists today. Brand values live in [`client/brand_manife
 ## Shared components
 | Component | Use |
 |---|---|
-| `PageHeader` | Page title, description, optional back link and actions |
-| `Section` | Titled block inside a page, with optional detail text and action |
-| `StatusMessage` | Every empty and error message, with an optional icon, action or "Try again" |
-| `LoadingSkeleton` | Placeholder blocks in the layout of the content that is loading |
-| `FilterChips` | One-of-many filter: menu categories, order status |
-| `layout/` | `AppShell`, `AppSidebar`, `SidebarLink`, `MobileNav`, `AppHeader`, `ThemeModeToggle` (switch), `UserAvatar` (demo) |
-| `HeadingText` | Inside any heading that can show numbers: digit runs in Merriweather, letters in Young Serif |
-| `app/StatCard` | Dashboard number: label, icon tile, value in Merriweather bold, caption. Four in a row on xl, two by two below |
-| `orders/TableFloor`, `orders/TableTile` | Tables by seating area, on the dashboard and in the table picker |
-| `orders/OrderList`, `orders/StatusBadge` | Order rows that open the bill; status in words and an icon |
-| `orders/QuantityStepper` | Add an item and change its quantity, on the menu and in the cart |
-| `crud/FormDialog` | Dialog around every add/edit form |
-| `crud/FormField`, `crud/NameField`, `crud/SelectField` | Label, control and inline error |
-| `crud/RecordList`, `crud/GroupedRecords` | Rows with edit and delete, plain or under a heading per parent |
-| `crud/DeleteDialog` | Names the record; explains why when it is in use |
-| `toast` from `sonner` | `toast.success()` and `toast.error()`, shown top-center |
+| `shared/PageHeader` | Page title, description, optional back link and actions |
+| `shared/Section` | Titled block inside a page, with optional detail text and action |
+| `shared/LoadingMessage` | "Loading…" while a page or block loads |
+| `shared/ErrorMessage` | Data couldn't be loaded, and asks to refresh the page |
+| `shared/StatusMessage` | Every empty message, with an icon and an optional action |
+| `shared/FilterChips` | One-of-many filter: menu categories, order status |
+| `shared/HeadingText` | Inside any heading that can show numbers: digit runs in Merriweather, letters in Young Serif |
+| `shared/OrderList`, `shared/StatusBadge` | Order rows that open the bill; status in words and an icon |
+| `shared/FormDialog` | Dialog around every add/edit form |
+| `shared/FormField`, `shared/NameField`, `shared/SelectField` | Label, control and inline error |
+| `shared/RecordList`, `shared/RecordRow` | Bordered list, and one row with edit and delete |
+| `shared/DeleteDialog` | Names the record; explains why when it is in use |
+| `layout/` | `AppShell`, `AppSidebar`, `SidebarLink`, `MobileNav`, `MobileTab`, `ManageSheet`, `AppHeader`, `ThemeModeToggle` (switch), `UserAvatar` (demo) |
+| `dashboard/StatCard` | Dashboard number: label, icon tile, value in Merriweather bold, caption. Four in a row on xl, two by two below |
+| `dashboard/TableFloor`, `dashboard/TableTile` | Tables by seating area, as links |
+| `new-order/TablePickerFloor`, `new-order/TablePickerTile` | The same floor as buttons that choose a table. Keep the look in step with the dashboard's |
+| `new-order/QuantityStepper` | Add an item and change its quantity, on the menu and in the cart |
+| `menu/MenuCategory`, `tables/TableArea` | One group on a manage page, with its own "Add" |
+| `toast` from `sonner` | `toast.success()` and `toast.error()`, shown top-center. Toast buttons stay tappable while a sheet or dialog is open |
 | `utils/formatPrice` | All prices as `₹1,120.00` |
 | `utils/formatTime`, `utils/formatElapsed` | `14:05` or `16 Dec, 14:05`; waiting time such as `25 min` |
 
 ## States
-- Loading: skeleton blocks; the page title stays in place.
+- Loading: a plain "Loading…" message (skeletons are removed for now). It and the error message take the place of the whole page, title included.
 - Empty: say what is missing and what to do next.
-- Error: a short message with a "Try again" button.
+- Error: a short message that asks to refresh the page. If a later background refresh fails, the data already on screen stays.
 - Status is always written in words ("Free", "Occupied", "Active", "Closed"), never colour alone.
 - Forms: errors appear next to the field after the first submit. Server errors appear as a toast and the dialog stays open.
 - Disabled: submit buttons while a mutation is pending; "Place order" needs a table and at least one item, and says so.
@@ -66,7 +69,7 @@ The design system as it exists today. Brand values live in [`client/brand_manife
 |---|---|
 | Dashboard | Four stat cards (total tables, free tables, active orders with money to collect, revenue from closed bills); tables by seating area with waiting time and total (free opens New order, occupied opens its newest active bill); active orders, longest wait first. Refreshes every minute |
 | New order | Table picker, category chips, menu rows with quantity buttons; the order sits beside the menu on desktop and behind a "Review order" bar below `lg` |
-| Orders | Open, closed or all, with counts; each row opens its bill |
+| Orders | Active, closed or all, with counts; each row opens its bill |
 | Bill | Receipt (1px `border` outline that follows the torn edge, via the `receipt-outline` utility) with items and total, then "Mark closed" and "New order for this table" (or "Reopen order"), then other active orders at the table |
 | Menu / Tables | Grouped by category / seating area, each group with its own "Add"; tables show free or occupied |
 | Categories / Seating areas | List showing how many items or tables each one has |

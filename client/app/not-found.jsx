@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Coffee } from "lucide-react";
-import StatusMessage from "@/components/StatusMessage";
+import StatusMessage from "@/components/shared/StatusMessage";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
 

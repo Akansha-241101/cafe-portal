@@ -15,15 +15,22 @@ Browser (Next.js client :3000)
 ```
 cafe-portal/
 ├── client/                    Next.js App Router (JavaScript)
-│   ├── app/                   Routes; page-only components sit beside their page
-│   ├── components/            Shared UI: PageHeader, Section, StatusMessage, LoadingSkeleton, FilterChips
+│   ├── app/                   Routes only: page, layout, providers, not-found
+│   ├── components/            One component per file, one folder per page
+│   │   ├── dashboard/         DashboardStats, StatCard, TableFloor, TableTile
+│   │   ├── new-order/         MenuPicker, MenuItemCard, TablePicker (+ Floor, Tile), Cart, CartItems, CartBar, QuantityStepper
+│   │   ├── orders/            OrderFilter
+│   │   ├── bill/              Receipt, BillActions
+│   │   ├── menu/              MenuCategory, MenuItemForm
+│   │   ├── categories/        CategoryForm
+│   │   ├── tables/            TableArea, TableForm
+│   │   ├── seating-areas/     SeatingAreaForm
+│   │   ├── shared/            Used by two or more pages: headers, messages, lists, dialogs, form fields
 │   │   ├── layout/            App shell, header (theme switch, demo avatar), sidebar, mobile tabs
-│   │   ├── orders/            TableFloor, TableTile, OrderList, StatusBadge, QuantityStepper
-│   │   ├── crud/              Form dialog and fields, record lists, DeleteDialog (display only)
 │   │   └── ui/                Generated shadcn/ui (TypeScript, not hand-edited)
 │   ├── services/              One axios function per endpoint, re-exported by index.js
 │   ├── store/                 useCartStore, useSidebarStore (Zustand)
-│   ├── constants/             API.js, routes, queryKeys, nav, storageKeys
+│   ├── constants/             API.js, routes, queryKeys, nav, orderStatus, storageKeys
 │   ├── utils/                 formatPrice, formatTime, formatElapsed, sumTotals, pluralize, isActiveRoute
 │   ├── lib/utils.ts           shadcn `cn` helper
 │   └── brand_manifest.js      Brand values (source of truth)
@@ -40,17 +47,19 @@ cafe-portal/
 5. **UI preferences:** theme (next-themes) and sidebar state are stored in `localStorage` under the keys in `constants/storageKeys.js`. Nothing sensitive is stored in the browser.
 
 ## Pages
-| URL | File |
-|---|---|
-| `/` | `app/page.jsx` (dashboard, + `DashboardStats.jsx`) |
-| `/categories` | `app/categories/page.jsx` (+ `CategoryForm.jsx`) |
-| `/menu` | `app/menu/page.jsx` (+ `MenuItemForm.jsx`) |
-| `/seating-areas` | `app/seating-areas/page.jsx` (+ `SeatingAreaForm.jsx`) |
-| `/tables` | `app/tables/page.jsx` (+ `TableForm.jsx`) |
-| `/orders` | `app/orders/page.jsx` (filter: open, closed, all) |
-| `/orders/new` | `app/orders/new/page.jsx` (+ `TablePicker.jsx`, `MenuPicker.jsx`, `Cart.jsx`, `CartBar.jsx`) |
-| `/orders/:id` | `app/orders/[id]/page.jsx` (bill, + `Receipt.jsx`, `BillActions.jsx`) |
-| any other | `app/not-found.jsx` |
+| URL | Page | Its components |
+|---|---|---|
+| `/` | `app/page.jsx` | `components/dashboard/` |
+| `/orders/new` | `app/orders/new/page.jsx` | `components/new-order/` |
+| `/orders` | `app/orders/page.jsx` | `components/orders/` |
+| `/orders/:id` | `app/orders/[id]/page.jsx` | `components/bill/` |
+| `/menu` | `app/menu/page.jsx` | `components/menu/` |
+| `/categories` | `app/categories/page.jsx` | `components/categories/` |
+| `/tables` | `app/tables/page.jsx` | `components/tables/` |
+| `/seating-areas` | `app/seating-areas/page.jsx` | `components/seating-areas/` |
+| any other | `app/not-found.jsx` | |
+
+Navigation links for the sidebar and the mobile tabs all come from `NAV_ITEMS` in `constants/nav.js`. `app/categories/page.jsx` is the simplest complete page to copy when adding one.
 
 ## API (`server/index.js`)
 | Method | Path | Body / query | Notes |
@@ -72,8 +81,8 @@ cafe-portal/
 Errors: `400` invalid body, `404` not found, `409` record in use or duplicate name, `500` with a generic message (details only in the server log).
 
 ## Data
-- Schema source of truth: [`migrations/002_cafe_schema.sql`](../migrations/002_cafe_schema.sql). Demo data: `004_seed_demo_data.sql`.
-- Tables: `seating_areas` → `tables`; `categories` → `menu_items`; `orders` (per table, `open`/`closed`) → `order_items`.
+- Schema source of truth: [`migrations/002_cafe_schema.sql`](../migrations/002_cafe_schema.sql), then `005_rename_open_status_to_active.sql`. Demo data: `004_seed_demo_data.sql`.
+- Tables: `seating_areas` → `tables`; `categories` → `menu_items`; `orders` (per table, `active`/`closed`) → `order_items`.
 - `order_items` copies the item `name` and `unit_price` at order time, so later menu edits never change old bills.
 - Deletes are `RESTRICT` (for example, a category in use can't be deleted), except `order_items`, which cascade with their order.
 
@@ -88,6 +97,7 @@ Errors: `400` invalid body, `404` not found, `409` record in use or duplicate na
 | JavaScript, not TypeScript | Beginner-friendly learning project; shadcn files stay TS because they're generated |
 | One `server/index.js` | Every route readable in one place; no controller/repository layers to learn |
 | `constants/API.js` + `services/` axios pattern | One place for URLs and methods; every call looks the same |
+| `TableFloor`/`TableTile` and `TablePickerFloor`/`TablePickerTile` repeat each other | One is links, the other buttons. Two plain versions read more easily than one with switches |
 | TanStack Query for server data | Caching, loading/error states and invalidation without hand-written state |
 | Zustand for the cart and sidebar state | The only shared client state that isn't on the server; `persist` remembers the sidebar |
 | No `cacheComponents` in Next config | All data loads in the browser, so it adds nothing and forces `Suspense` wrappers |

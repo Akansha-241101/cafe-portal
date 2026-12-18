@@ -4,28 +4,32 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, UtensilsCrossed } from "lucide-react";
 import { toast } from "sonner";
-import MenuItemForm from "./MenuItemForm";
-import LoadingSkeleton from "@/components/LoadingSkeleton";
-import PageHeader from "@/components/PageHeader";
-import StatusMessage from "@/components/StatusMessage";
-import DeleteDialog from "@/components/crud/DeleteDialog";
-import GroupedRecords from "@/components/crud/GroupedRecords";
+import MenuCategory from "@/components/menu/MenuCategory";
+import MenuItemForm from "@/components/menu/MenuItemForm";
+import DeleteDialog from "@/components/shared/DeleteDialog";
+import ErrorMessage from "@/components/shared/ErrorMessage";
+import LoadingMessage from "@/components/shared/LoadingMessage";
+import PageHeader from "@/components/shared/PageHeader";
+import StatusMessage from "@/components/shared/StatusMessage";
 import { Button } from "@/components/ui/button";
 import { QUERY_KEYS } from "@/constants/queryKeys";
 import { deleteMenuItem, getMenuItems } from "@/services";
-import { formatPrice } from "@/utils/formatPrice";
 
 export default function MenuPage() {
   const queryClient = useQueryClient();
-  const [editing, setEditing] = useState(null); // no id when adding, the row when editing
+
+  // The open dialogs, null when closed
+  const [editing, setEditing] = useState(null); // no id when adding, the item when editing
   const [deleting, setDeleting] = useState(null);
 
-  const menu = useQuery({
+  // Get the menu items using menu items api
+  const menuItems = useQuery({
     queryKey: QUERY_KEYS.MENU_ITEMS,
     queryFn: getMenuItems,
   });
 
-  const remove = useMutation({
+  // Delete the menu item, then refresh the list and close the dialog
+  const deleteMutation = useMutation({
     mutationFn: deleteMenuItem,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.MENU_ITEMS });
@@ -38,6 +42,23 @@ export default function MenuPage() {
       ),
   });
 
+  // While the data is loading, show the loading message
+  if (menuItems.isPending) {
+    return <LoadingMessage />;
+  }
+
+  // If the data could not be loaded, show the error message
+  if (menuItems.isLoadingError) {
+    return <ErrorMessage title="Couldn't load the menu" />;
+  }
+
+  // Group the menu items by category name
+  const itemsByCategory = Object.groupBy(
+    menuItems.data,
+    (item) => item.category_name,
+  );
+
+  // Render the menu page
   return (
     <div className="max-w-3xl space-y-6">
       <PageHeader
@@ -49,38 +70,34 @@ export default function MenuPage() {
           </Button>
         }
       />
-      {menu.isLoading ? <LoadingSkeleton count={6} /> : null}
-      {menu.error ? (
-        <StatusMessage title="Couldn't load the menu" onRetry={menu.refetch} />
-      ) : null}
-      {menu.data?.length === 0 ? (
+      {menuItems.data.length === 0 && (
         <StatusMessage
           icon={UtensilsCrossed}
           title="No menu items yet"
           text="Add what you sell, with a price and a category."
         />
-      ) : null}
-      {menu.data ? (
-        <GroupedRecords
-          rows={menu.data}
-          groupKey="category_name"
-          getDetail={(item) => formatPrice(item.price)}
-          onAdd={(item) => setEditing({ category_id: item.category_id })}
+      )}
+      {Object.entries(itemsByCategory).map(([categoryName, items]) => (
+        <MenuCategory
+          key={categoryName}
+          name={categoryName}
+          items={items}
+          onAdd={() => setEditing({ category_id: items[0].category_id })}
           onEdit={setEditing}
           onDelete={setDeleting}
         />
-      ) : null}
-      {editing ? (
+      ))}
+      {editing && (
         <MenuItemForm item={editing} onClose={() => setEditing(null)} />
-      ) : null}
-      {deleting ? (
+      )}
+      {deleting && (
         <DeleteDialog
           name={deleting.name}
-          pending={remove.isPending}
-          onConfirm={() => remove.mutate(deleting.id)}
+          pending={deleteMutation.isPending}
+          onConfirm={() => deleteMutation.mutate(deleting.id)}
           onClose={() => setDeleting(null)}
         />
-      ) : null}
+      )}
     </div>
   );
 }

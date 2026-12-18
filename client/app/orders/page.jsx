@@ -3,85 +3,62 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ClipboardList } from "lucide-react";
-import FilterChips from "@/components/FilterChips";
-import LoadingSkeleton from "@/components/LoadingSkeleton";
-import PageHeader from "@/components/PageHeader";
-import StatusMessage from "@/components/StatusMessage";
-import OrderList from "@/components/orders/OrderList";
+import OrderFilter from "@/components/orders/OrderFilter";
+import ErrorMessage from "@/components/shared/ErrorMessage";
+import LoadingMessage from "@/components/shared/LoadingMessage";
+import OrderList from "@/components/shared/OrderList";
+import PageHeader from "@/components/shared/PageHeader";
+import StatusMessage from "@/components/shared/StatusMessage";
+import { ORDER_FILTER } from "@/constants/orderStatus";
 import { QUERY_KEYS } from "@/constants/queryKeys";
 import { getOrders } from "@/services";
-import { ORDER_STATUS } from "@/constants/orderStatus";
 
+// Message to show when a filter has no orders
 const EMPTY_TITLES = {
-  [ORDER_STATUS.ACTIVE]: "No active orders",
-  [ORDER_STATUS.CLOSED]: "No closed orders yet",
-  all: "No orders yet",
+  [ORDER_FILTER.ACTIVE]: "No active orders",
+  [ORDER_FILTER.CLOSED]: "No closed orders yet",
+  [ORDER_FILTER.ALL]: "No orders yet",
 };
 
 export default function OrdersPage() {
-  const [filter, setFilter] = useState(ORDER_STATUS.ACTIVE);
+  const [filter, setFilter] = useState(ORDER_FILTER.ACTIVE);
+
+  // Get the orders using orders api
   const orders = useQuery({ queryKey: QUERY_KEYS.ORDERS, queryFn: getOrders });
 
-  const renderContent = () => {
-    if (orders.isLoading) return <LoadingSkeleton count={5} />;
-    if (!orders.data) {
-      return (
-        <StatusMessage title="Couldn't load orders" onRetry={orders.refetch} />
-      );
-    }
+  // While the data is loading, show the loading message
+  if (orders.isPending) {
+    return <LoadingMessage />;
+  }
 
-    const active = orders.data.filter(
-      (order) => order.status === ORDER_STATUS.ACTIVE,
-    );
-    const closed = orders.data.filter(
-      (order) => order.status === ORDER_STATUS.CLOSED,
-    );
-    const visible = {
-      [ORDER_STATUS.ACTIVE]: active,
-      [ORDER_STATUS.CLOSED]: closed,
-      all: orders.data,
-    }[filter];
+  // If the data could not be loaded, show the error message
+  if (orders.isLoadingError) {
+    return <ErrorMessage title="Couldn't load orders" />;
+  }
 
-    return (
-      <>
-        <FilterChips
-          label="Order status"
-          options={[
-            {
-              value: ORDER_STATUS.ACTIVE,
-              label: "Active",
-              count: active.length,
-            },
-            {
-              value: ORDER_STATUS.CLOSED,
-              label: "Closed",
-              count: closed.length,
-            },
-            { value: "all", label: "All", count: orders.data.length },
-          ]}
-          value={filter}
-          onChange={setFilter}
-        />
-        {visible.length > 0 ? (
-          <OrderList orders={visible} showStatus={filter === "all"} />
-        ) : (
-          <StatusMessage
-            icon={ClipboardList}
-            title={EMPTY_TITLES[filter]}
-            text="Orders you place show up here."
-          />
-        )}
-      </>
-    );
-  };
+  // Get the orders that match the selected filter
+  const showAll = filter === ORDER_FILTER.ALL;
+  const visibleOrders = orders.data.filter(
+    (order) => showAll || order.status === filter,
+  );
 
+  // Render the orders page
   return (
     <div className="max-w-3xl space-y-6">
       <PageHeader
         heading="Orders"
         description="Newest first. Tap an order to see its bill."
       />
-      {renderContent()}
+      <OrderFilter orders={orders.data} value={filter} onChange={setFilter} />
+      {visibleOrders.length > 0 ? (
+        <OrderList orders={visibleOrders} showStatus={showAll} />
+      ) : (
+        <StatusMessage
+          icon={ClipboardList}
+          title={EMPTY_TITLES[filter]}
+          text="Orders you place show up here."
+        />
+      )}
     </div>
   );
 }

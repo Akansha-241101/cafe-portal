@@ -5,7 +5,9 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { isActiveRoute } from "@/utils/isActiveRoute";
 
+// One link in the sidebar or the "Manage" sheet. Collapsed shows only the icon
 export default function SidebarLink({ item, collapsed }) {
+  // Highlight the link of the current page
   const active = isActiveRoute(usePathname(), item.href);
   const Icon = item.icon;
 

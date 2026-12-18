@@ -4,35 +4,41 @@ import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { UtensilsCrossed } from "lucide-react";
-import FilterChips from "@/components/FilterChips";
-import LoadingSkeleton from "@/components/LoadingSkeleton";
-import Section from "@/components/Section";
-import StatusMessage from "@/components/StatusMessage";
-import QuantityStepper from "@/components/orders/QuantityStepper";
+import MenuItemCard from "@/components/new-order/MenuItemCard";
+import ErrorMessage from "@/components/shared/ErrorMessage";
+import FilterChips from "@/components/shared/FilterChips";
+import LoadingMessage from "@/components/shared/LoadingMessage";
+import Section from "@/components/shared/Section";
+import StatusMessage from "@/components/shared/StatusMessage";
 import { Button } from "@/components/ui/button";
 import { QUERY_KEYS } from "@/constants/queryKeys";
 import { ROUTES } from "@/constants/routes";
 import { getMenuItems } from "@/services";
-import { formatPrice } from "@/utils/formatPrice";
 
 const ALL = "All";
 
+// The menu, filtered by category, where items are added to the order.
 export default function MenuPicker() {
   const [selected, setSelected] = useState(ALL);
-  const menu = useQuery({
+
+  // Get the menu items using menu items api
+  const menuItems = useQuery({
     queryKey: QUERY_KEYS.MENU_ITEMS,
     queryFn: getMenuItems,
   });
 
-  if (menu.isLoading) {
-    return <LoadingSkeleton count={10} className="sm:grid-cols-2" />;
+  // While the data is loading, show the loading message
+  if (menuItems.isPending) {
+    return <LoadingMessage />;
   }
-  if (!menu.data) {
-    return (
-      <StatusMessage title="Couldn't load the menu" onRetry={menu.refetch} />
-    );
+
+  // If the data could not be loaded, show the error message
+  if (menuItems.isLoadingError) {
+    return <ErrorMessage title="Couldn't load the menu" />;
   }
-  if (menu.data.length === 0) {
+
+  // If the menu is empty, link to the menu page
+  if (menuItems.data.length === 0) {
     return (
       <StatusMessage
         icon={UtensilsCrossed}
@@ -47,13 +53,16 @@ export default function MenuPicker() {
     );
   }
 
-  // Only categories that have items.
-  const groups = Object.entries(
-    Object.groupBy(menu.data, (item) => item.category_name),
+  // Group the menu items by category name
+  const itemsByCategory = Object.groupBy(
+    menuItems.data,
+    (item) => item.category_name,
   );
-  const options = [ALL, ...groups.map(([name]) => name)];
-  const visible = groups.filter(
-    ([name]) => selected === ALL || name === selected,
+  const categoryNames = Object.keys(itemsByCategory);
+
+  // Get the categories that match the selected filter
+  const visibleNames = categoryNames.filter(
+    (name) => selected === ALL || name === selected,
   );
 
   return (
@@ -61,33 +70,19 @@ export default function MenuPicker() {
       <div className="sticky top-14 z-10 bg-background py-2 md:top-0">
         <FilterChips
           label="Menu category"
-          options={options.map((name) => ({ value: name, label: name }))}
+          options={[ALL, ...categoryNames].map((name) => ({
+            value: name,
+            label: name,
+          }))}
           value={selected}
           onChange={setSelected}
         />
       </div>
-      {visible.map(([name, items]) => (
+      {visibleNames.map((name) => (
         <Section key={name} title={name}>
           <ul className="grid gap-2 sm:grid-cols-2">
-            {items.map((item) => (
-              <li
-                key={item.id}
-                className="flex min-h-16 items-center justify-between gap-3 rounded-xl border bg-card py-2 pr-2 pl-4 text-sm"
-              >
-                <div className="min-w-0">
-                  <p className="font-medium">{item.name}</p>
-                  <p className="text-muted-foreground tabular-nums">
-                    {formatPrice(item.price)}
-                  </p>
-                </div>
-                <QuantityStepper
-                  item={{
-                    menuItemId: item.id,
-                    name: item.name,
-                    unitPrice: Number(item.price),
-                  }}
-                />
-              </li>
+            {itemsByCategory[name].map((item) => (
+              <MenuItemCard key={item.id} item={item} />
             ))}
           </ul>
         </Section>

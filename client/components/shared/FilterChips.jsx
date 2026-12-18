@@ -20,7 +20,7 @@ export default function FilterChips({ label, options, value, onChange }) {
           onClick={() => onChange(option.value)}
         >
           {option.label}
-          {option.count === undefined ? null : (
+          {option.count !== undefined && (
             <span className="tabular-nums opacity-70">{option.count}</span>
           )}
         </Button>

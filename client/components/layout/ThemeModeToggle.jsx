@@ -11,6 +11,8 @@ const subscribe = () => () => {};
 // renders unchecked on the server and picks up the real theme after hydration.
 export default function ThemeModeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
+
+  // False on the server, true in the browser
   const isMounted = useSyncExternalStore(
     subscribe,
     () => true,

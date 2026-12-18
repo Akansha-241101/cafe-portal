@@ -8,7 +8,7 @@ export default function FormField({ id, label, error, children }) {
     <div className="space-y-2">
       <Label htmlFor={id}>{label}</Label>
       {children}
-      {error ? (
+      {error && (
         <p id={`${id}-error`} role="alert" className="flex items-center gap-1.5">
           <CircleAlert
             className="size-4 shrink-0 text-destructive"
@@ -16,7 +16,7 @@ export default function FormField({ id, label, error, children }) {
           />
           {error}
         </p>
-      ) : null}
+      )}
     </div>
   );
 }

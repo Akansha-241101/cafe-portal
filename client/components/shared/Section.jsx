@@ -1,4 +1,4 @@
-import HeadingText from "@/components/HeadingText";
+import HeadingText from "@/components/shared/HeadingText";
 
 // Titled block inside a page. `detail` is short text beside the title,
 // `action` an optional button on the right.
@@ -9,10 +9,10 @@ export default function Section({ title, detail, action, children }) {
         <h2 className="font-heading text-lg">
           <HeadingText>{title}</HeadingText>
         </h2>
-        {detail ? (
+        {detail && (
           <p className="text-sm text-muted-foreground">{detail}</p>
-        ) : null}
-        {action ? <div className="ml-auto">{action}</div> : null}
+        )}
+        {action && <div className="ml-auto">{action}</div>}
       </div>
       {children}
     </section>

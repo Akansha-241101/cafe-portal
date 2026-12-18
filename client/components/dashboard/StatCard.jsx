@@ -1,5 +1,3 @@
-// One dashboard number: label and icon on top, then the value with a caption.
-// The value is in Merriweather: Young Serif digits look out of place.
 export default function StatCard({ label, value, caption, icon: Icon }) {
   return (
     <div className="flex min-w-0 flex-col rounded-xl border bg-card p-3 sm:p-4">

@@ -4,9 +4,10 @@ import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { Armchair, ChevronDown } from "lucide-react";
-import LoadingSkeleton from "@/components/LoadingSkeleton";
-import StatusMessage from "@/components/StatusMessage";
-import TableFloor from "@/components/orders/TableFloor";
+import TablePickerFloor from "@/components/new-order/TablePickerFloor";
+import ErrorMessage from "@/components/shared/ErrorMessage";
+import LoadingMessage from "@/components/shared/LoadingMessage";
+import StatusMessage from "@/components/shared/StatusMessage";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -16,21 +17,29 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { ORDER_STATUS } from "@/constants/orderStatus";
 import { QUERY_KEYS } from "@/constants/queryKeys";
 import { ROUTES } from "@/constants/routes";
 import { getOrders, getTables } from "@/services";
 import { useCartStore } from "@/store/useCartStore";
-import { ORDER_STATUS } from "@/constants/orderStatus";
 
-// Button with the chosen table; opens the floor so free tables are obvious.
 export default function TablePicker({ className }) {
   const [open, setOpen] = useState(false);
+
+  // Get the chosen table from the cart
   const { tableId, setTableId } = useCartStore();
+
+  // Get the tables using tables api
   const tables = useQuery({ queryKey: QUERY_KEYS.TABLES, queryFn: getTables });
+
+  // Get the orders using orders api
   const orders = useQuery({ queryKey: QUERY_KEYS.ORDERS, queryFn: getOrders });
 
-  const selected = tables.data?.find((table) => table.id === tableId);
-  const pick = (table) => {
+  // Find the chosen table, to show its name on the button
+  const selectedTable = tables.data?.find((table) => table.id === tableId);
+
+  // Choose a table and close the dialog
+  const pickTable = (table) => {
     setTableId(table.id);
     setOpen(false);
   };
@@ -41,12 +50,12 @@ export default function TablePicker({ className }) {
         <Button
           type="button"
           size="lg"
-          variant={selected ? "outline" : "secondary"}
+          variant={selectedTable ? "outline" : "secondary"}
           className={className}
         >
           <Armchair aria-hidden="true" />
-          {selected
-            ? `${selected.name} · ${selected.seating_area_name}`
+          {selectedTable
+            ? `${selectedTable.name} · ${selectedTable.seating_area_name}`
             : "Choose a table"}
           <ChevronDown className="ml-auto" aria-hidden="true" />
         </Button>
@@ -58,23 +67,11 @@ export default function TablePicker({ className }) {
             An occupied table gets a second bill.
           </DialogDescription>
         </DialogHeader>
-        {tables.isLoading || orders.isLoading ? (
-          <LoadingSkeleton
-            count={6}
-            className="grid-cols-2 sm:grid-cols-4"
-            itemClassName="h-24"
-          />
-        ) : null}
-        {tables.error || orders.error ? (
-          <StatusMessage
-            title="Couldn't load tables"
-            onRetry={() => {
-              tables.refetch();
-              orders.refetch();
-            }}
-          />
-        ) : null}
-        {tables.data?.length === 0 ? (
+        {(tables.isPending || orders.isPending) && <LoadingMessage />}
+        {(tables.isLoadingError || orders.isLoadingError) && (
+          <ErrorMessage title="Couldn't load tables" />
+        )}
+        {tables.data?.length === 0 && (
           <StatusMessage
             icon={Armchair}
             title="No tables yet"
@@ -84,20 +81,18 @@ export default function TablePicker({ className }) {
               </Button>
             }
           />
-        ) : null}
-        {tables.data && orders.data ? (
-          <TableFloor
+        )}
+        {tables.data && orders.data && (
+          <TablePickerFloor
             tables={tables.data}
             activeOrders={orders.data.filter(
               (order) => order.status === ORDER_STATUS.ACTIVE,
             )}
             now={orders.dataUpdatedAt}
-            getTileProps={(table) => ({
-              selected: table.id === tableId,
-              onClick: () => pick(table),
-            })}
+            selectedTableId={tableId}
+            onPick={pickTable}
           />
-        ) : null}
+        )}
       </DialogContent>
     </Dialog>
   );

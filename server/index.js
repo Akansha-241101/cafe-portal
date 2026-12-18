@@ -7,6 +7,7 @@ const app = express();
 const PORT = process.env.PORT || 4000;
 const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || "http://localhost:3000";
 
+// Browsers may call this API only from the client address. Bodies are JSON
 app.use(cors({ origin: CLIENT_ORIGIN }));
 app.use(express.json());
 
@@ -23,6 +24,7 @@ const DB_CONFLICTS = {
   23505: "That name already exists.",
 };
 
+// Runs a route and turns any error into a clean response
 const wrap =
   (fn) =>
   (req, res) =>
@@ -34,6 +36,8 @@ const wrap =
     });
 
 // --- seating areas ---
+
+// Get all seating areas
 app.get(
   "/seating-areas",
   wrap(async (_req, res) => {
@@ -44,6 +48,7 @@ app.get(
   }),
 );
 
+// Create a seating area
 app.post(
   "/seating-areas",
   wrap(async (req, res) => {
@@ -58,6 +63,7 @@ app.post(
   }),
 );
 
+// Update a seating area
 app.put(
   "/seating-areas/:id",
   wrap(async (req, res) => {
@@ -75,6 +81,7 @@ app.put(
   }),
 );
 
+// Delete a seating area
 app.delete(
   "/seating-areas/:id",
   wrap(async (req, res) => {
@@ -90,6 +97,8 @@ app.delete(
 );
 
 // --- tables ---
+
+// Get all tables
 app.get(
   "/tables",
   wrap(async (_req, res) => {
@@ -103,6 +112,7 @@ app.get(
   }),
 );
 
+// Create a table
 app.post(
   "/tables",
   wrap(async (req, res) => {
@@ -128,6 +138,7 @@ app.post(
   }),
 );
 
+// Update a table
 app.put(
   "/tables/:id",
   wrap(async (req, res) => {
@@ -156,6 +167,7 @@ app.put(
   }),
 );
 
+// Delete a table
 app.delete(
   "/tables/:id",
   wrap(async (req, res) => {
@@ -171,6 +183,8 @@ app.delete(
 );
 
 // --- categories ---
+
+// Get all categories
 app.get(
   "/categories",
   wrap(async (_req, res) => {
@@ -181,6 +195,7 @@ app.get(
   }),
 );
 
+// Create a category
 app.post(
   "/categories",
   wrap(async (req, res) => {
@@ -195,6 +210,7 @@ app.post(
   }),
 );
 
+// Update a category
 app.put(
   "/categories/:id",
   wrap(async (req, res) => {
@@ -212,6 +228,7 @@ app.put(
   }),
 );
 
+// Delete a category
 app.delete(
   "/categories/:id",
   wrap(async (req, res) => {
@@ -227,6 +244,8 @@ app.delete(
 );
 
 // --- menu items ---
+
+// Get all menu items
 app.get(
   "/menu-items",
   wrap(async (_req, res) => {
@@ -240,6 +259,7 @@ app.get(
   }),
 );
 
+// Create a menu item
 app.post(
   "/menu-items",
   wrap(async (req, res) => {
@@ -265,6 +285,7 @@ app.post(
   }),
 );
 
+// Update a menu item
 app.put(
   "/menu-items/:id",
   wrap(async (req, res) => {
@@ -293,6 +314,7 @@ app.put(
   }),
 );
 
+// Delete a menu item
 app.delete(
   "/menu-items/:id",
   wrap(async (req, res) => {
@@ -308,6 +330,8 @@ app.delete(
 );
 
 // --- orders ---
+
+// Get all orders, or only those of one table with ?table_id=
 app.get(
   "/orders",
   wrap(async (req, res) => {
@@ -328,6 +352,7 @@ app.get(
   }),
 );
 
+// Get one order with its items
 app.get(
   "/orders/:id",
   wrap(async (req, res) => {
@@ -347,6 +372,7 @@ app.get(
   }),
 );
 
+// Place an order. Everything is saved in one transaction, or nothing is
 app.post(
   "/orders",
   wrap(async (req, res) => {
@@ -361,6 +387,8 @@ app.post(
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
+
+      // The table must exist
       const table = await client.query("SELECT id FROM tables WHERE id = $1", [
         tableId,
       ]);
@@ -369,6 +397,7 @@ app.post(
         return res.status(404).json({ error: "Table not found" });
       }
 
+      // Create the order
       const orderRes = await client.query(
         `INSERT INTO orders (table_id)
          VALUES ($1) RETURNING id, table_id, status, created_at`,
@@ -377,6 +406,7 @@ app.post(
       const order = orderRes.rows[0];
       const orderItems = [];
 
+      // Add each item, with its name and price as they are now
       for (const item of items) {
         const qty = Number(item.quantity);
         if (
@@ -421,6 +451,7 @@ app.post(
   }),
 );
 
+// Close or reopen an order
 app.patch(
   "/orders/:id",
   wrap(async (req, res) => {
@@ -442,6 +473,7 @@ app.patch(
   }),
 );
 
+// Get the bill: the order, its items with line totals, and the total
 app.get(
   "/orders/:id/bill",
   wrap(async (req, res) => {

@@ -1,9 +1,7 @@
-import AppHeader from "./AppHeader";
-import AppSidebar from "./AppSidebar";
-import MobileNav from "./MobileNav";
+import AppHeader from "@/components/layout/AppHeader";
+import AppSidebar from "@/components/layout/AppSidebar";
+import MobileNav from "@/components/layout/MobileNav";
 
-// Desktop: sidebar beside the page. Mobile: tabs at the bottom.
-// The header sits above the page on every screen size.
 export default function AppShell({ children }) {
   return (
     <div className="flex min-h-dvh bg-background text-foreground">

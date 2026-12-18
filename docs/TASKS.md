@@ -55,9 +55,20 @@ What's done and what's pending. Tick a box only after it has been tested for rea
   - [x] **Dashboard stats**: four cards (total tables, free tables, active orders, revenue from closed bills) in the Dayflow stat-card layout: label and icon tile on top, value with a caption below
   - [x] **"Open" renamed to "active"**: order status value `open` is now `active` in the UI, the `ORDER_STATUS` constant (`client/constants/orderStatus.js`), the server's PATCH validation and the database (`migrations/005_rename_open_status_to_active.sql`)
   - [x] **Numbers in Merriweather**: `HeadingText` sets digits inside headings, table names and dialog titles in Merriweather; stat values and the cart total use Merriweather bold; "Free tables" caption reads "N occupied out of M"
+- [x] **Code simplification** (same screens, simpler code; no API, database or dependency changes)
+  - [x] **Phase 1, navigation**: one nested `NAV_ITEMS` array for the sidebar and mobile tabs; `MobileNav` split into `MobileTab` and `ManageSheet`
+  - [x] **Phase 2, folders**: `components/<page>/` for each page and `components/shared/` for the rest; `app/` holds routes only; one component per file
+  - [x] **Phase 3, dashboard and orders**: no `renderContent`; early returns, then the page
+  - [x] **Phase 4, new order and bill**: separate link and button table tiles; `CartItems` and `MenuItemCard` split out
+  - [x] **Phase 5, manage pages**: all four follow one pattern, with `RecordRow`, `MenuCategory` and `TableArea` instead of callback props
+  - [x] **Phase 6, messages**: skeletons removed for now; `LoadingMessage`, `ErrorMessage` and `StatusMessage` each do one job
+  - [x] Verified: lint, typecheck and build pass; old and new versions compared by screenshot against an in-memory copy of the API (not Neon), 320px to 1280px, light and dark, every page plus the order and manage flows. They match, except that a failed load, or a dashboard with no tables, no longer shows the page title
+- [x] Migration `005_rename_open_status_to_active.sql` run in Neon by the owner
+- [x] Fixed: on phones, "Undo" after "Clear" can be tapped while the order sheet is open, and the sheet stays open (tested by touch at 320px and 375px, and on desktop)
+- [x] Simpler error state: no "Try again" button or `retry` functions; pages check `isPending` and `isLoadingError`
+- [x] Short comments above each step in the pages, components, services, stores and server routes (code unchanged)
 
 ## Pending
-- [ ] **Owner: run `migrations/005_rename_open_status_to_active.sql` in the Neon SQL Editor** (until then the app finds no active orders and can't reopen bills)
 - [ ] Manual test of the redesigned order journey against Neon
 - [ ] Manual test: delete on each manage screen, including a record that is in use
 - [ ] Manual test against Neon: CRUD for categories, menu, seating areas, tables

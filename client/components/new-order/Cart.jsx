@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import TablePicker from "./TablePicker";
-import QuantityStepper from "@/components/orders/QuantityStepper";
+import CartItems from "@/components/new-order/CartItems";
+import TablePicker from "@/components/new-order/TablePicker";
 import { Button } from "@/components/ui/button";
 import { QUERY_KEYS } from "@/constants/queryKeys";
 import { ROUTES } from "@/constants/routes";
@@ -17,9 +17,12 @@ import { formatPrice } from "@/utils/formatPrice";
 export default function Cart() {
   const router = useRouter();
   const queryClient = useQueryClient();
+
+  // Get the chosen table and items from the cart
   const { tableId, items, clear } = useCartStore();
 
-  const place = useMutation({
+  // Place the order, then empty the cart and open the bill
+  const placeOrderMutation = useMutation({
     mutationFn: () =>
       createOrder({
         table_id: tableId,
@@ -37,6 +40,7 @@ export default function Cart() {
     onError: () => toast.error("Couldn't place the order. Please try again."),
   });
 
+  // Empty the cart, with an "Undo" button that puts everything back
   const clearWithUndo = () => {
     clear();
     toast("Order cleared", {
@@ -52,43 +56,22 @@ export default function Cart() {
       <div className="space-y-3 p-4">
         <div className="flex min-h-9 items-center justify-between">
           <h2 className="font-heading text-lg">This order</h2>
-          {items.length > 0 ? (
+          {items.length > 0 && (
             <Button
               type="button"
               variant="ghost"
               size="lg"
               className="max-lg:mr-8"
-              disabled={place.isPending}
+              disabled={placeOrderMutation.isPending}
               onClick={clearWithUndo}
             >
               Clear
             </Button>
-          ) : null}
+          )}
         </div>
         <TablePicker className="w-full" />
       </div>
-      {items.length === 0 ? (
-        <p className="border-t px-4 py-10 text-center text-muted-foreground">
-          Items you add from the menu show up here.
-        </p>
-      ) : (
-        <ul className="min-h-0 flex-1 divide-y overflow-y-auto border-t px-4">
-          {items.map((item) => (
-            <li
-              key={item.menuItemId}
-              className="flex items-center justify-between gap-3 py-3"
-            >
-              <div className="min-w-0">
-                <p className="font-medium">{item.name}</p>
-                <p className="text-muted-foreground tabular-nums">
-                  {formatPrice(item.unitPrice * item.quantity)}
-                </p>
-              </div>
-              <QuantityStepper item={item} />
-            </li>
-          ))}
-        </ul>
-      )}
+      <CartItems items={items} />
       <div className="space-y-3 border-t p-4">
         <p className="flex items-baseline justify-between font-heading text-xl">
           <span>Total</span>
@@ -100,16 +83,16 @@ export default function Cart() {
           type="button"
           size="lg"
           className="h-11 w-full text-base"
-          disabled={!tableId || items.length === 0 || place.isPending}
-          onClick={() => place.mutate()}
+          disabled={!tableId || items.length === 0 || placeOrderMutation.isPending}
+          onClick={() => placeOrderMutation.mutate()}
         >
-          {place.isPending ? "Placing…" : "Place order"}
+          {placeOrderMutation.isPending ? "Placing…" : "Place order"}
         </Button>
-        {items.length > 0 && !tableId ? (
+        {items.length > 0 && !tableId && (
           <p className="text-center text-muted-foreground">
             Choose a table to place this order.
           </p>
-        ) : null}
+        )}
       </div>
     </div>
   );

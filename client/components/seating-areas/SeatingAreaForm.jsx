@@ -1,18 +1,22 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import FormDialog from "@/components/crud/FormDialog";
-import NameField from "@/components/crud/NameField";
+import FormDialog from "@/components/shared/FormDialog";
+import NameField from "@/components/shared/NameField";
 import { QUERY_KEYS } from "@/constants/queryKeys";
 import { createSeatingArea, updateSeatingArea } from "@/services";
 
 // Adds a seating area, or edits it when `area` has an id.
 export default function SeatingAreaForm({ area, onClose }) {
   const queryClient = useQueryClient();
+
   const [name, setName] = useState(area.name ?? "");
+
+  // Errors only show after the first submit
   const [submitted, setSubmitted] = useState(false);
 
-  const save = useMutation({
+  // Update the seating area if it has an id, otherwise create a new one
+  const saveMutation = useMutation({
     mutationFn: (data) =>
       area.id ? updateSeatingArea(area.id, data) : createSeatingArea(data),
     onSuccess: () => {
@@ -26,17 +30,22 @@ export default function SeatingAreaForm({ area, onClose }) {
       ),
   });
 
+  // Check which fields are not filled in correctly
+  const nameMissing = !name.trim();
+
+  // Check the form, then save
   const onSubmit = (e) => {
     e.preventDefault();
     setSubmitted(true);
-    if (name.trim()) save.mutate({ name });
+    if (nameMissing) return;
+    saveMutation.mutate({ name });
   };
 
   return (
     <FormDialog
       title={area.id ? "Edit seating area" : "Add seating area"}
       submitLabel={area.id ? "Save changes" : "Add seating area"}
-      pending={save.isPending}
+      pending={saveMutation.isPending}
       onSubmit={onSubmit}
       onClose={onClose}
     >
@@ -44,7 +53,7 @@ export default function SeatingAreaForm({ area, onClose }) {
         value={name}
         onChange={setName}
         placeholder="For example, Terrace"
-        error={submitted && !name.trim() ? "Enter a name." : undefined}
+        error={submitted && nameMissing ? "Enter a name." : undefined}
       />
     </FormDialog>
   );

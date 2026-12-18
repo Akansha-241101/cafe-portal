@@ -1,9 +1,8 @@
 import { BRAND } from "@/brand_manifest";
-import StatusBadge from "@/components/orders/StatusBadge";
+import StatusBadge from "@/components/shared/StatusBadge";
 import { formatPrice } from "@/utils/formatPrice";
 import { formatTime } from "@/utils/formatTime";
 
-// The bill, laid out like the paper receipt a guest would get.
 export default function Receipt({ order, items, total }) {
   return (
     <div className="receipt-outline">

@@ -1,51 +1,53 @@
 import { Armchair, ClipboardList, LayoutGrid, Wallet } from "lucide-react";
-import StatCard from "./StatCard";
-import { formatPrice } from "@/utils/formatPrice";
-import { sumTotals } from "@/utils/sumTotals";
+import StatCard from "@/components/dashboard/StatCard";
 import { ORDER_STATUS } from "@/constants/orderStatus";
+import { formatPrice } from "@/utils/formatPrice";
+import { pluralize } from "@/utils/pluralize";
+import { sumTotals } from "@/utils/sumTotals";
 
 // The four numbers a waiter checks first. Revenue counts closed bills.
 export default function DashboardStats({ tables, orders }) {
+  // Get the active orders
   const activeOrders = orders.filter(
     (order) => order.status === ORDER_STATUS.ACTIVE,
   );
+
+  // Get the closed orders
   const closedOrders = orders.filter(
     (order) => order.status === ORDER_STATUS.CLOSED,
   );
-  const occupied = new Set(activeOrders.map((order) => order.table_id)).size;
 
-  const stats = [
-    {
-      label: "Total tables",
-      value: tables.length,
-      caption: "On the floor",
-      icon: LayoutGrid,
-    },
-    {
-      label: "Free tables",
-      value: tables.length - occupied,
-      caption: `${occupied} occupied out of ${tables.length}`,
-      icon: Armchair,
-    },
-    {
-      label: "Active orders",
-      value: activeOrders.length,
-      caption: `${formatPrice(sumTotals(activeOrders))} to collect`,
-      icon: ClipboardList,
-    },
-    {
-      label: "Revenue",
-      value: formatPrice(sumTotals(closedOrders)),
-      caption: `From ${closedOrders.length} closed ${closedOrders.length === 1 ? "bill" : "bills"}`,
-      icon: Wallet,
-    },
-  ];
+  // A table is occupied when it has an active order
+  const occupiedTables = tables.filter((table) =>
+    activeOrders.some((order) => order.table_id === table.id),
+  );
 
   return (
     <dl className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-      {stats.map((stat) => (
-        <StatCard key={stat.label} {...stat} />
-      ))}
+      <StatCard
+        label="Total tables"
+        value={tables.length}
+        caption="On the floor"
+        icon={LayoutGrid}
+      />
+      <StatCard
+        label="Free tables"
+        value={tables.length - occupiedTables.length}
+        caption={`${occupiedTables.length} occupied out of ${tables.length}`}
+        icon={Armchair}
+      />
+      <StatCard
+        label="Active orders"
+        value={activeOrders.length}
+        caption={`${formatPrice(sumTotals(activeOrders))} to collect`}
+        icon={ClipboardList}
+      />
+      <StatCard
+        label="Revenue"
+        value={formatPrice(sumTotals(closedOrders))}
+        caption={`From ${pluralize(closedOrders.length, "closed bill")}`}
+        icon={Wallet}
+      />
     </dl>
   );
 }

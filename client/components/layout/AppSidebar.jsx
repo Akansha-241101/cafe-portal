@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { Coffee, PanelLeftClose, PanelLeftOpen, Plus } from "lucide-react";
 import { BRAND } from "@/brand_manifest";
+import SidebarLink from "@/components/layout/SidebarLink";
 import { Button } from "@/components/ui/button";
-import { NAV_GROUPS } from "@/constants/nav";
+import { NAV_ITEMS } from "@/constants/nav";
 import { ROUTES } from "@/constants/routes";
 import { cn } from "@/lib/utils";
 import { useSidebarStore } from "@/store/useSidebarStore";
-import SidebarLink from "./SidebarLink";
 
 // Desktop navigation. Below `md`, MobileNav takes over.
 export default function AppSidebar() {
@@ -46,7 +46,7 @@ export default function AppSidebar() {
         aria-label="Main"
         className="-mx-1 mt-6 min-h-0 flex-1 space-y-6 overflow-y-auto px-1"
       >
-        {NAV_GROUPS.map((group) => (
+        {NAV_ITEMS.map((group) => (
           <div key={group.label} className="space-y-1">
             <p
               className={cn(
@@ -56,9 +56,16 @@ export default function AppSidebar() {
             >
               {group.label}
             </p>
-            {group.items.map((item) => (
-              <SidebarLink key={item.href} item={item} collapsed={collapsed} />
-            ))}
+            {/* "New order" is the button above, so it isn't repeated here. */}
+            {group.items
+              .filter((item) => item.href !== ROUTES.ORDER_NEW)
+              .map((item) => (
+                <SidebarLink
+                  key={item.href}
+                  item={item}
+                  collapsed={collapsed}
+                />
+              ))}
           </div>
         ))}
       </nav>

@@ -6,13 +6,17 @@ import { useCartStore } from "@/store/useCartStore";
 // item is in the cart. `item`: { menuItemId, name, unitPrice }
 export default function QuantityStepper({ item }) {
   const { items, addItem, setQuantity, removeItem } = useCartStore();
+
+  // How many of this item are in the cart
   const quantity =
     items.find((row) => row.menuItemId === item.menuItemId)?.quantity ?? 0;
+
+  // With one left, the minus button becomes a delete button
   const isLast = quantity === 1;
 
   return (
     <div className="flex shrink-0 items-center gap-1">
-      {quantity > 0 ? (
+      {quantity > 0 && (
         <>
           <Button
             type="button"
@@ -38,7 +42,7 @@ export default function QuantityStepper({ item }) {
             {quantity}
           </span>
         </>
-      ) : null}
+      )}
       <Button
         type="button"
         variant="secondary"

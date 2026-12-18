@@ -6,7 +6,20 @@ Standards for every agent and developer on this project.
 
 - **Small, focused files.** Source files stay under 120 lines, split by real responsibility rather than to hit the number. Exempt: generated shadcn files in `client/components/ui/`, and `server/index.js`, which holds every API route by design.
 
-- **Predictable structure.** Client code lives in `app/`, `components/`, `services/`, `store/`, `utils/` and `constants/`. Code used by one page stays beside that page. Components are PascalCase, functions and hooks camelCase, constants SCREAMING_SNAKE_CASE.
+- **Predictable structure.** Client code lives in `app/`, `components/`, `services/`, `store/`, `utils/` and `constants/`.
+  - `app/` holds routes only: `page.jsx`, `layout.jsx`, `providers.jsx`, `not-found.jsx`.
+  - Components used by one page live in that page's folder (`components/dashboard/`, `components/bill/`…). Once a second page needs one, move it to `components/shared/`.
+  - One component per file, and the file has the component's name. Import with `@/`, not `./`.
+  - Components are PascalCase, functions and hooks camelCase, constants SCREAMING_SNAKE_CASE.
+
+- **Every page reads the same way, top to bottom.**
+  1. `useState`, then `useQuery`, then `useMutation`. Queries are named after their data (`tables`), mutations end in `Mutation` (`deleteMutation`).
+  2. Early returns: `isPending` shows `<LoadingMessage />`, then `isLoadingError` shows `<ErrorMessage />`. After both, `data` is always there. Don't use `isError` here: it is also true when a background refresh fails, and would hide data that is already on screen.
+  3. Values worked out from the data.
+  4. One `return` with the page. No `renderContent`-style functions and no JSX stored in variables.
+  - Use `{condition && <X />}` to show something or nothing, and `? :` only to choose between two things. The condition must be true/false, never a bare number (`items.length > 0 &&`, not `items.length &&`).
+
+- **Short comments that guide the reader.** In pages, one plain line above each step (get the data, loading, error, values, render). Elsewhere, only where a comment adds something: a reason, a trap, a prop that isn't obvious. Never repeat what the name or markup already says.
 
 - **One source of truth.**
   - Brand values: `client/brand_manifest.js` (colours and fonts mirrored in `app/globals.css`).

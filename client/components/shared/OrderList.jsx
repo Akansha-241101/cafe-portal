@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import HeadingText from "@/components/shared/HeadingText";
+import StatusBadge from "@/components/shared/StatusBadge";
 import { ROUTES } from "@/constants/routes";
-import HeadingText from "@/components/HeadingText";
 import { formatPrice } from "@/utils/formatPrice";
 import { formatTime } from "@/utils/formatTime";
-import StatusBadge from "./StatusBadge";
 
 // Orders as rows; the whole row opens the bill. Pass `showStatus` when the
 // list mixes active and closed orders.
@@ -29,7 +29,7 @@ export default function OrderList({ orders, showStatus = false }) {
               <span className="font-medium tabular-nums sm:min-w-24 sm:text-right">
                 {formatPrice(order.total)}
               </span>
-              {showStatus ? <StatusBadge status={order.status} /> : null}
+              {showStatus && <StatusBadge status={order.status} />}
             </span>
             <ChevronRight
               className="size-4 shrink-0 text-muted-foreground"
