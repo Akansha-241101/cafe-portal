@@ -10,15 +10,16 @@ import StatusMessage from "@/components/StatusMessage";
 import OrderList from "@/components/orders/OrderList";
 import { QUERY_KEYS } from "@/constants/queryKeys";
 import { getOrders } from "@/services";
+import { ORDER_STATUS } from "@/constants/orderStatus";
 
 const EMPTY_TITLES = {
-  open: "No open orders",
-  closed: "No closed orders yet",
+  [ORDER_STATUS.ACTIVE]: "No active orders",
+  [ORDER_STATUS.CLOSED]: "No closed orders yet",
   all: "No orders yet",
 };
 
 export default function OrdersPage() {
-  const [filter, setFilter] = useState("open");
+  const [filter, setFilter] = useState(ORDER_STATUS.ACTIVE);
   const orders = useQuery({ queryKey: QUERY_KEYS.ORDERS, queryFn: getOrders });
 
   const renderContent = () => {
@@ -29,17 +30,33 @@ export default function OrdersPage() {
       );
     }
 
-    const open = orders.data.filter((order) => order.status === "open");
-    const closed = orders.data.filter((order) => order.status === "closed");
-    const visible = { open, closed, all: orders.data }[filter];
+    const active = orders.data.filter(
+      (order) => order.status === ORDER_STATUS.ACTIVE,
+    );
+    const closed = orders.data.filter(
+      (order) => order.status === ORDER_STATUS.CLOSED,
+    );
+    const visible = {
+      [ORDER_STATUS.ACTIVE]: active,
+      [ORDER_STATUS.CLOSED]: closed,
+      all: orders.data,
+    }[filter];
 
     return (
       <>
         <FilterChips
           label="Order status"
           options={[
-            { value: "open", label: "Open", count: open.length },
-            { value: "closed", label: "Closed", count: closed.length },
+            {
+              value: ORDER_STATUS.ACTIVE,
+              label: "Active",
+              count: active.length,
+            },
+            {
+              value: ORDER_STATUS.CLOSED,
+              label: "Closed",
+              count: closed.length,
+            },
             { value: "all", label: "All", count: orders.data.length },
           ]}
           value={filter}

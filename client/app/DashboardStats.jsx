@@ -1,24 +1,50 @@
+import { Armchair, ClipboardList, LayoutGrid, Wallet } from "lucide-react";
+import StatCard from "./StatCard";
 import { formatPrice } from "@/utils/formatPrice";
 import { sumTotals } from "@/utils/sumTotals";
+import { ORDER_STATUS } from "@/constants/orderStatus";
 
-// The three numbers a waiter checks first.
-export default function DashboardStats({ tables, openOrders }) {
-  const occupied = new Set(openOrders.map((order) => order.table_id)).size;
+// The four numbers a waiter checks first. Revenue counts closed bills.
+export default function DashboardStats({ tables, orders }) {
+  const activeOrders = orders.filter(
+    (order) => order.status === ORDER_STATUS.ACTIVE,
+  );
+  const closedOrders = orders.filter(
+    (order) => order.status === ORDER_STATUS.CLOSED,
+  );
+  const occupied = new Set(activeOrders.map((order) => order.table_id)).size;
+
   const stats = [
-    { label: "Free tables", value: tables.length - occupied },
-    { label: "Open orders", value: openOrders.length },
-    { label: "To collect", value: formatPrice(sumTotals(openOrders)) },
+    {
+      label: "Total tables",
+      value: tables.length,
+      caption: "On the floor",
+      icon: LayoutGrid,
+    },
+    {
+      label: "Free tables",
+      value: tables.length - occupied,
+      caption: `${occupied} occupied out of ${tables.length}`,
+      icon: Armchair,
+    },
+    {
+      label: "Active orders",
+      value: activeOrders.length,
+      caption: `${formatPrice(sumTotals(activeOrders))} to collect`,
+      icon: ClipboardList,
+    },
+    {
+      label: "Revenue",
+      value: formatPrice(sumTotals(closedOrders)),
+      caption: `From ${closedOrders.length} closed ${closedOrders.length === 1 ? "bill" : "bills"}`,
+      icon: Wallet,
+    },
   ];
 
   return (
-    <dl className="grid grid-cols-[1fr_1fr_auto] divide-x rounded-xl border bg-card sm:grid-cols-3">
+    <dl className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
       {stats.map((stat) => (
-        <div key={stat.label} className="flex flex-col-reverse px-3 py-3 sm:px-4">
-          <dt className="text-xs whitespace-nowrap text-muted-foreground sm:text-sm">{stat.label}</dt>
-          <dd className="font-heading text-lg tabular-nums min-[375px]:text-2xl sm:text-3xl">
-            {stat.value}
-          </dd>
-        </div>
+        <StatCard key={stat.label} {...stat} />
       ))}
     </dl>
   );

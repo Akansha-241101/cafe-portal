@@ -92,7 +92,7 @@ export default function Cart() {
       <div className="space-y-3 border-t p-4">
         <p className="flex items-baseline justify-between font-heading text-xl">
           <span>Total</span>
-          <span className="tabular-nums">
+          <span className="font-sans font-bold tabular-nums">
             {formatPrice(getCartTotal(items))}
           </span>
         </p>

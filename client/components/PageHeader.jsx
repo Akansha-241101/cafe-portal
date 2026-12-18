@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import HeadingText from "@/components/HeadingText";
 
 // Title block of every page. `back` is an optional { href, label } link.
 export default function PageHeader({ heading, description, back, actions }) {
@@ -17,7 +18,7 @@ export default function PageHeader({ heading, description, back, actions }) {
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
           <h1 className="font-heading text-3xl leading-tight tracking-tight">
-            {heading}
+            <HeadingText>{heading}</HeadingText>
           </h1>
           {description ? (
             <p className="mt-1 text-sm text-muted-foreground">{description}</p>

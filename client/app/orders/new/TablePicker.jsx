@@ -20,6 +20,7 @@ import { QUERY_KEYS } from "@/constants/queryKeys";
 import { ROUTES } from "@/constants/routes";
 import { getOrders, getTables } from "@/services";
 import { useCartStore } from "@/store/useCartStore";
+import { ORDER_STATUS } from "@/constants/orderStatus";
 
 // Button with the chosen table; opens the floor so free tables are obvious.
 export default function TablePicker({ className }) {
@@ -87,7 +88,9 @@ export default function TablePicker({ className }) {
         {tables.data && orders.data ? (
           <TableFloor
             tables={tables.data}
-            openOrders={orders.data.filter((order) => order.status === "open")}
+            activeOrders={orders.data.filter(
+              (order) => order.status === ORDER_STATUS.ACTIVE,
+            )}
             now={orders.dataUpdatedAt}
             getTileProps={(table) => ({
               selected: table.id === tableId,

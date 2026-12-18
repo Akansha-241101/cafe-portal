@@ -13,7 +13,7 @@ The design system as it exists today. Brand values live in [`client/brand_manife
 - Use Tailwind token classes (`bg-primary`, `text-muted-foreground`, `border-border`…), never raw hex values in components.
 - Brand colours and fonts in `globals.css` mirror the manifest. Change both together.
 - Other tokens (`muted`, `accent`, `card`, `sidebar-*`, `chart-*`, shadows) are UI shades for shadcn components.
-- Typography: Google fonts via `next/font` in `app/layout.jsx`, same pairing as the Dayflow project. Young Serif (`font-heading`, weight 400 only, so never add `font-semibold` to it) for page titles, section titles, dialog titles, table names, key numbers and totals; Merriweather (`font-sans`, the default) for everything else; mono only on the receipt lines. One `h1` per page, in `PageHeader`; `h2` in `Section`.
+- Typography: Google fonts via `next/font` in `app/layout.jsx`, same pairing as the Dayflow project. Young Serif (`font-heading`, weight 400 only, so never add `font-semibold` to it) for page titles, section titles, dialog titles and table names; Merriweather (`font-sans`, the default) for everything else; mono only on the receipt lines. Young Serif has old-style digits that look odd, so numbers are always Merriweather: wrap heading text that can hold numbers in `HeadingText` (sets digit runs like "T3", "#12", "₹3,510.00" in `font-sans`), and set number-only values (stat values, cart total) in `font-sans font-bold`. One `h1` per page, in `PageHeader`; `h2` in `Section`.
 - `secondary` marks an occupied table or the current page. `primary` is kept for the main action and the selected filter.
 
 ## Layout
@@ -33,6 +33,8 @@ The design system as it exists today. Brand values live in [`client/brand_manife
 | `LoadingSkeleton` | Placeholder blocks in the layout of the content that is loading |
 | `FilterChips` | One-of-many filter: menu categories, order status |
 | `layout/` | `AppShell`, `AppSidebar`, `SidebarLink`, `MobileNav`, `AppHeader`, `ThemeModeToggle` (switch), `UserAvatar` (demo) |
+| `HeadingText` | Inside any heading that can show numbers: digit runs in Merriweather, letters in Young Serif |
+| `app/StatCard` | Dashboard number: label, icon tile, value in Merriweather bold, caption. Four in a row on xl, two by two below |
 | `orders/TableFloor`, `orders/TableTile` | Tables by seating area, on the dashboard and in the table picker |
 | `orders/OrderList`, `orders/StatusBadge` | Order rows that open the bill; status in words and an icon |
 | `orders/QuantityStepper` | Add an item and change its quantity, on the menu and in the cart |
@@ -48,7 +50,7 @@ The design system as it exists today. Brand values live in [`client/brand_manife
 - Loading: skeleton blocks; the page title stays in place.
 - Empty: say what is missing and what to do next.
 - Error: a short message with a "Try again" button.
-- Status is always written in words ("Free", "Occupied", "Open", "Closed"), never colour alone.
+- Status is always written in words ("Free", "Occupied", "Active", "Closed"), never colour alone.
 - Forms: errors appear next to the field after the first submit. Server errors appear as a toast and the dialog stays open.
 - Disabled: submit buttons while a mutation is pending; "Place order" needs a table and at least one item, and says so.
 - Prevent mistakes: "Clear" can be undone, closing an order can be reversed, and a record known to be in use explains that instead of offering "Delete".
@@ -62,10 +64,10 @@ The design system as it exists today. Brand values live in [`client/brand_manife
 ## Screens
 | Screen | Content |
 |---|---|
-| Dashboard | Free tables, open orders and money to collect; tables by seating area with waiting time and total (free opens New order, occupied opens its newest open bill); open orders, longest wait first. Refreshes every minute |
+| Dashboard | Four stat cards (total tables, free tables, active orders with money to collect, revenue from closed bills); tables by seating area with waiting time and total (free opens New order, occupied opens its newest active bill); active orders, longest wait first. Refreshes every minute |
 | New order | Table picker, category chips, menu rows with quantity buttons; the order sits beside the menu on desktop and behind a "Review order" bar below `lg` |
 | Orders | Open, closed or all, with counts; each row opens its bill |
-| Bill | Receipt (1px `border` outline that follows the torn edge, via the `receipt-outline` utility) with items and total, then "Mark closed" and "New order for this table" (or "Reopen order"), then other open orders at the table |
+| Bill | Receipt (1px `border` outline that follows the torn edge, via the `receipt-outline` utility) with items and total, then "Mark closed" and "New order for this table" (or "Reopen order"), then other active orders at the table |
 | Menu / Tables | Grouped by category / seating area, each group with its own "Add"; tables show free or occupied |
 | Categories / Seating areas | List showing how many items or tables each one has |
 | Not found | Link back to the dashboard |

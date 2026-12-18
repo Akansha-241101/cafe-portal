@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { QUERY_KEYS } from "@/constants/queryKeys";
 import { ROUTES } from "@/constants/routes";
 import { getBill, getOrders } from "@/services";
+import { ORDER_STATUS } from "@/constants/orderStatus";
 
 const NOT_FOUND = 404;
 
@@ -49,11 +50,11 @@ export default function OrderBillPage() {
   }
 
   const { order, items, total } = bill.data;
-  // A table can have more than one open bill, so show the others here.
+  // A table can have more than one active bill, so show the others here.
   const otherOrders = (orders.data ?? []).filter(
     (row) =>
       row.table_id === order.table_id &&
-      row.status === "open" &&
+      row.status === ORDER_STATUS.ACTIVE &&
       row.id !== order.id,
   );
 
@@ -68,7 +69,7 @@ export default function OrderBillPage() {
         <div className="space-y-8">
           <BillActions order={order} />
           {otherOrders.length > 0 ? (
-            <Section title={`Also open at ${order.table_name}`}>
+            <Section title={`Also active at ${order.table_name}`}>
               <OrderList orders={otherOrders} />
             </Section>
           ) : null}

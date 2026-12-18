@@ -13,6 +13,7 @@ import GroupedRecords from "@/components/crud/GroupedRecords";
 import { Button } from "@/components/ui/button";
 import { QUERY_KEYS } from "@/constants/queryKeys";
 import { deleteTable, getOrders, getTables } from "@/services";
+import { ORDER_STATUS } from "@/constants/orderStatus";
 
 export default function TablesPage() {
   const queryClient = useQueryClient();
@@ -37,7 +38,7 @@ export default function TablesPage() {
     (orders.data ?? []).filter((order) => order.table_id === table.id);
   const getDetail = (table) => {
     if (!orders.data) return null;
-    const occupied = ordersOf(table).some((order) => order.status === "open");
+    const occupied = ordersOf(table).some((order) => order.status === ORDER_STATUS.ACTIVE);
     return occupied ? "Occupied" : "Free";
   };
 

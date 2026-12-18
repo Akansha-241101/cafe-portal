@@ -15,6 +15,7 @@ import { QUERY_KEYS } from "@/constants/queryKeys";
 import { ROUTES } from "@/constants/routes";
 import { getOrders, getTables } from "@/services";
 import { useCartStore } from "@/store/useCartStore";
+import { ORDER_STATUS } from "@/constants/orderStatus";
 
 const REFRESH_MS = 60_000; // keeps waiting times and table status current
 
@@ -61,8 +62,10 @@ export default function DashboardPage() {
       );
     }
 
-    const openOrders = orders.data.filter((order) => order.status === "open");
-    // Free: start an order for that table. Occupied: open its newest bill.
+    const activeOrders = orders.data.filter(
+      (order) => order.status === ORDER_STATUS.ACTIVE,
+    );
+    // Free: start an order for that table. Occupied: show its newest bill.
     const getTileProps = (table, tableOrders) =>
       tableOrders.length > 0
         ? { href: ROUTES.ORDER_BILL(tableOrders[0].id) }
@@ -70,21 +73,21 @@ export default function DashboardPage() {
 
     return (
       <>
-        <DashboardStats tables={tables.data} openOrders={openOrders} />
+        <DashboardStats tables={tables.data} orders={orders.data} />
         <div className="grid items-start gap-8 xl:grid-cols-[1fr_20rem]">
           <TableFloor
             tables={tables.data}
-            openOrders={openOrders}
+            activeOrders={activeOrders}
             now={orders.dataUpdatedAt}
             getTileProps={getTileProps}
           />
-          <Section title="Open orders" detail="Longest wait first">
-            {openOrders.length > 0 ? (
-              <OrderList orders={openOrders.toReversed()} />
+          <Section title="Active orders" detail="Longest wait first">
+            {activeOrders.length > 0 ? (
+              <OrderList orders={activeOrders.toReversed()} />
             ) : (
               <StatusMessage
                 icon={Coffee}
-                title="No open orders"
+                title="No active orders"
                 text="Tap a free table to start one."
               />
             )}

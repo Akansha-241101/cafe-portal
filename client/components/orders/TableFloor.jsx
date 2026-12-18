@@ -3,12 +3,12 @@ import TableTile from "./TableTile";
 
 // Every table grouped by seating area, shared by the dashboard and the table
 // picker. `getTileProps(table, orders)` decides what a tap does.
-export default function TableFloor({ tables, openOrders, now, getTileProps }) {
+export default function TableFloor({ tables, activeOrders, now, getTileProps }) {
   const areas = Object.entries(
     Object.groupBy(tables, (table) => table.seating_area_name),
   );
   const ordersOf = (table) =>
-    openOrders.filter((order) => order.table_id === table.id);
+    activeOrders.filter((order) => order.table_id === table.id);
 
   return (
     <div className="space-y-6">

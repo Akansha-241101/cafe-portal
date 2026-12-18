@@ -9,12 +9,13 @@ import { QUERY_KEYS } from "@/constants/queryKeys";
 import { ROUTES } from "@/constants/routes";
 import { updateOrder } from "@/services";
 import { useCartStore } from "@/store/useCartStore";
+import { ORDER_STATUS } from "@/constants/orderStatus";
 
-// What to do next with a bill. Open: close it. Closed: serve the next guests.
+// What to do next with a bill. Active: close it. Closed: serve the next guests.
 export default function BillActions({ order }) {
   const queryClient = useQueryClient();
   const setTableId = useCartStore((state) => state.setTableId);
-  const isOpen = order.status === "open";
+  const isActive = order.status === ORDER_STATUS.ACTIVE;
 
   const changeStatus = useMutation({
     mutationFn: (status) => updateOrder(order.id, { status }),
@@ -24,7 +25,7 @@ export default function BillActions({ order }) {
       });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.ORDERS });
       toast.success(
-        updated.status === "closed" ? "Order closed" : "Order reopened",
+        updated.status === ORDER_STATUS.CLOSED ? "Order closed" : "Order reopened",
       );
     },
     onError: () => toast.error("Couldn't update the order. Please try again."),
@@ -34,7 +35,7 @@ export default function BillActions({ order }) {
     <Button
       asChild
       size="lg"
-      variant={isOpen ? "outline" : "default"}
+      variant={isActive ? "outline" : "default"}
       className="h-11 w-full"
     >
       <Link
@@ -46,7 +47,7 @@ export default function BillActions({ order }) {
     </Button>
   );
 
-  if (!isOpen) {
+  if (!isActive) {
     return (
       <div className="space-y-3">
         {newOrderLink}
@@ -56,7 +57,7 @@ export default function BillActions({ order }) {
           variant="outline"
           className="h-11 w-full"
           disabled={changeStatus.isPending}
-          onClick={() => changeStatus.mutate("open")}
+          onClick={() => changeStatus.mutate(ORDER_STATUS.ACTIVE)}
         >
           <RotateCcw aria-hidden="true" /> Reopen order
         </Button>

@@ -52,8 +52,12 @@ What's done and what's pending. Tick a box only after it has been tested for rea
   - [x] Verified in the browser against an in-memory copy of the API (not Neon): order → bill → close → reopen; add, edit and delete on every manage screen; empty, error and not-found states; 320px to 1280px; light and dark. Lint, typecheck and build pass
   - [x] **Fonts and surfaces**: Young Serif headings and Merriweather body text (as in Dayflow); dark surfaces moved to neutral black shades, light sidebar greys made neutral
   - [x] **App header**: sticky header with light/dark switch and a demo user avatar (shadcn `switch` and `avatar` added); theme toggle moved out of the sidebar; receipt outlined in the `border` colour
+  - [x] **Dashboard stats**: four cards (total tables, free tables, active orders, revenue from closed bills) in the Dayflow stat-card layout: label and icon tile on top, value with a caption below
+  - [x] **"Open" renamed to "active"**: order status value `open` is now `active` in the UI, the `ORDER_STATUS` constant (`client/constants/orderStatus.js`), the server's PATCH validation and the database (`migrations/005_rename_open_status_to_active.sql`)
+  - [x] **Numbers in Merriweather**: `HeadingText` sets digits inside headings, table names and dialog titles in Merriweather; stat values and the cart total use Merriweather bold; "Free tables" caption reads "N occupied out of M"
 
 ## Pending
+- [ ] **Owner: run `migrations/005_rename_open_status_to_active.sql` in the Neon SQL Editor** (until then the app finds no active orders and can't reopen bills)
 - [ ] Manual test of the redesigned order journey against Neon
 - [ ] Manual test: delete on each manage screen, including a record that is in use
 - [ ] Manual test against Neon: CRUD for categories, menu, seating areas, tables

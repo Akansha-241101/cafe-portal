@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import HeadingText from "@/components/HeadingText";
 import { formatElapsed } from "@/utils/formatElapsed";
 import { formatPrice } from "@/utils/formatPrice";
 import { sumTotals } from "@/utils/sumTotals";
 
-// One table on the floor. `orders` are its open orders, newest first.
+// One table on the floor. `orders` are its active orders, newest first.
 // Renders a link when `href` is given, otherwise a button.
 export default function TableTile({
   table,
@@ -34,7 +35,7 @@ export default function TableTile({
     >
       <span className="flex w-full items-baseline justify-between gap-2">
         <span className="truncate font-heading text-xl">
-          {table.name}
+          <HeadingText>{table.name}</HeadingText>
         </span>
         {occupied ? (
           <span className="shrink-0 text-xs tabular-nums">

@@ -425,10 +425,10 @@ app.patch(
   "/orders/:id",
   wrap(async (req, res) => {
     const status = req.body?.status;
-    if (status !== "open" && status !== "closed") {
+    if (status !== "active" && status !== "closed") {
       return res
         .status(400)
-        .json({ error: "status must be 'open' or 'closed'" });
+        .json({ error: "status must be 'active' or 'closed'" });
     }
     const { rows } = await pool.query(
       `UPDATE orders SET status = $1 WHERE id = $2

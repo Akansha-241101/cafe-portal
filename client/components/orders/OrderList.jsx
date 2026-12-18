@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
+import HeadingText from "@/components/HeadingText";
 import { formatPrice } from "@/utils/formatPrice";
 import { formatTime } from "@/utils/formatTime";
 import StatusBadge from "./StatusBadge";
 
 // Orders as rows; the whole row opens the bill. Pass `showStatus` when the
-// list mixes open and closed orders.
+// list mixes active and closed orders.
 export default function OrderList({ orders, showStatus = false }) {
   return (
     <ul className="divide-y overflow-hidden rounded-xl border bg-card">
@@ -18,7 +19,7 @@ export default function OrderList({ orders, showStatus = false }) {
           >
             <span className="min-w-0 flex-1">
               <span className="block truncate font-heading text-lg leading-tight">
-                {order.table_name}
+                <HeadingText>{order.table_name}</HeadingText>
               </span>
               <span className="text-muted-foreground">
                 #{order.id} · {formatTime(order.created_at)}

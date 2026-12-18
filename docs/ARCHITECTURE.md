@@ -66,7 +66,7 @@ cafe-portal/
 | GET | `/orders` | `?table_id=` optional | newest first; includes `table_name` and `total` |
 | GET | `/orders/:id` | | order + `items` |
 | POST | `/orders` | `{ table_id, items: [{ menu_item_id, quantity }] }` | one transaction |
-| PATCH | `/orders/:id` | `{ status: "open" \| "closed" }` | |
+| PATCH | `/orders/:id` | `{ status: "active" \| "closed" }` | |
 | GET | `/orders/:id/bill` | | `{ order (with table_name), items (with line_total), total }` |
 
 Errors: `400` invalid body, `404` not found, `409` record in use or duplicate name, `500` with a generic message (details only in the server log).
