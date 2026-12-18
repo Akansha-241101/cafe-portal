@@ -1,7 +1,7 @@
 import TableTile from "@/components/dashboard/TableTile";
 import Section from "@/components/shared/Section";
 
-// Every table, grouped by seating area. `now` is when the orders were loaded.
+// now: the time the orders were loaded
 export default function TableFloor({ tables, activeOrders, now }) {
   // Group the tables by seating area name
   const tablesByArea = Object.groupBy(

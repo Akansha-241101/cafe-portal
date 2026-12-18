@@ -17,7 +17,6 @@ import { getMenuItems } from "@/services";
 
 const ALL = "All";
 
-// The menu, filtered by category, where items are added to the order.
 export default function MenuPicker() {
   const [selected, setSelected] = useState(ALL);
 

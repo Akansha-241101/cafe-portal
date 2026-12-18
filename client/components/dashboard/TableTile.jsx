@@ -6,8 +6,7 @@ import { formatElapsed } from "@/utils/formatElapsed";
 import { formatPrice } from "@/utils/formatPrice";
 import { sumTotals } from "@/utils/sumTotals";
 
-// One table on the dashboard. `orders` are its active orders, newest first.
-// Free: starts an order for it. Occupied: opens its newest bill.
+// orders: the active orders of this table, newest first
 export default function TableTile({ table, orders, now }) {
   const setTableId = useCartStore((state) => state.setTableId);
 

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import HeadingText from "@/components/shared/HeadingText";
 
-// Title block of every page. `back` is an optional { href, label } link.
 export default function PageHeader({ heading, description, back, actions }) {
   return (
     <header className="space-y-3">

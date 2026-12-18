@@ -8,8 +8,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-// Picks a parent record by id. `list` is the query that loads the options,
-// `emptyLink` ({ href, label }) is shown when there are none yet.
+// list: the query that loads the options. emptyLink: { href, label }
 export default function SelectField({
   id,
   label,

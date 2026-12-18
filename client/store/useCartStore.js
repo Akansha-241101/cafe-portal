@@ -1,6 +1,5 @@
 import { create } from "zustand";
 
-// The order being built, before it is sent to the API.
 export const useCartStore = create((set, get) => ({
   tableId: null,
   items: [],

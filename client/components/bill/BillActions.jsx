@@ -11,7 +11,6 @@ import { ROUTES } from "@/constants/routes";
 import { updateOrder } from "@/services";
 import { useCartStore } from "@/store/useCartStore";
 
-// What to do next with a bill. Active: close it. Closed: serve the next guests.
 export default function BillActions({ order }) {
   const queryClient = useQueryClient();
 

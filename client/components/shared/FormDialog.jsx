@@ -7,7 +7,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-// Add/edit dialog. `children` are the form fields.
 export default function FormDialog({
   title,
   submitLabel,

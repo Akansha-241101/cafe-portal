@@ -7,8 +7,6 @@ import { Switch } from "@/components/ui/switch";
 
 const subscribe = () => () => {};
 
-// Light/dark switch. The theme is only known in the browser, so the switch
-// renders unchecked on the server and picks up the real theme after hydration.
 export default function ThemeModeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
 

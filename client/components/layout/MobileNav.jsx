@@ -2,7 +2,6 @@ import ManageSheet from "@/components/layout/ManageSheet";
 import MobileTab from "@/components/layout/MobileTab";
 import { NAV_ITEMS } from "@/constants/nav";
 
-// Bottom tabs on mobile, within thumb reach. "Manage" opens the setup pages.
 export default function MobileNav() {
   // Service links are tabs, manage links go in the sheet
   const [service, manage] = NAV_ITEMS;

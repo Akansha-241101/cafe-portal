@@ -5,7 +5,6 @@ import { formatPrice } from "@/utils/formatPrice";
 import { pluralize } from "@/utils/pluralize";
 import { sumTotals } from "@/utils/sumTotals";
 
-// The four numbers a waiter checks first. Revenue counts closed bills.
 export default function DashboardStats({ tables, orders }) {
   // Get the active orders
   const activeOrders = orders.filter(

@@ -1,7 +1,4 @@
-// Young Serif (the heading font) has old-style digits that look out of
-// place, so number runs such as "3", "#12" or "₹3,510.00" inside a heading
-// are set in Merriweather (`font-sans`) while the letters keep Young Serif.
-// Anything that isn't a string or number is returned unchanged.
+// Shows numbers in the body font, because digits in the heading font look odd
 const NUMBER_RUN = /([#₹]?\d[\d,.:]*)/;
 
 export default function HeadingText({ children }) {

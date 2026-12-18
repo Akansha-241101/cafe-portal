@@ -1,7 +1,6 @@
 import { Button } from "@/components/ui/button";
 
-// Row of filter buttons where one is always selected. Scrolls sideways on
-// small screens. `options`: [{ value, label, count? }]
+// options: [{ value, label, count? }]
 export default function FilterChips({ label, options, value, onChange }) {
   return (
     <div

@@ -1,4 +1,3 @@
-// `text` and `action` (a link or button) are optional.
 export default function StatusMessage({ icon: Icon, title, text, action }) {
   return (
     <div

@@ -12,8 +12,6 @@ import { createOrder } from "@/services";
 import { getCartTotal, useCartStore } from "@/store/useCartStore";
 import { formatPrice } from "@/utils/formatPrice";
 
-// The order being built: table, items, total and "Place order". Shown beside
-// the menu on desktop and inside CartBar's sheet on mobile.
 export default function Cart() {
   const router = useRouter();
   const queryClient = useQueryClient();

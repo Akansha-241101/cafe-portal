@@ -9,8 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-// Delete confirmation that names the record. `blockedReason` explains why a
-// record that is in use can't be deleted, instead of letting the delete fail.
+// blockedReason: why the record can't be deleted, if it is in use
 export default function DeleteDialog({
   name,
   blockedReason,

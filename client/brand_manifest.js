@@ -1,7 +1,4 @@
-// Brand manifest: the single source of truth for brand values.
-// Plain data only: no logic, no secrets. Unknown values are "TBD".
-// app/globals.css mirrors `colors` and `fonts` as CSS tokens, because CSS
-// cannot import this file. Change both files together.
+// Change app/globals.css together with this file: it repeats the colors and fonts
 
 export const BRAND = {
   name: "Cafe Portal",
@@ -39,8 +36,6 @@ export const BRAND = {
     },
   },
 
-  // Google fonts loaded with next/font in app/layout.jsx: Young Serif for
-  // headings (one weight only), Merriweather for body text.
   fonts: {
     heading: '"Young Serif", ui-serif, Georgia, serif',
     sans: "Merriweather, ui-serif, Georgia, serif",

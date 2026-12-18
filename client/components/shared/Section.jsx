@@ -1,7 +1,5 @@
 import HeadingText from "@/components/shared/HeadingText";
 
-// Titled block inside a page. `detail` is short text beside the title,
-// `action` an optional button on the right.
 export default function Section({ title, detail, action, children }) {
   return (
     <section aria-label={title} className="space-y-3">

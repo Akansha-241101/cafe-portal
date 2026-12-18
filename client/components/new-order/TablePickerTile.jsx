@@ -4,8 +4,7 @@ import { formatElapsed } from "@/utils/formatElapsed";
 import { formatPrice } from "@/utils/formatPrice";
 import { sumTotals } from "@/utils/sumTotals";
 
-// One table in the picker. `orders` are its active orders, newest first.
-// Same look as dashboard/TableTile; when one changes, check the other.
+// Same look as dashboard/TableTile; when one changes, check the other
 export default function TablePickerTile({
   table,
   orders,

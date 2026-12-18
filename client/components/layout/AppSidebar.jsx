@@ -10,7 +10,6 @@ import { ROUTES } from "@/constants/routes";
 import { cn } from "@/lib/utils";
 import { useSidebarStore } from "@/store/useSidebarStore";
 
-// Desktop navigation. Below `md`, MobileNav takes over.
 export default function AppSidebar() {
   const { collapsed, toggleCollapsed } = useSidebarStore();
   const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;

@@ -1,8 +1,7 @@
 import TablePickerTile from "@/components/new-order/TablePickerTile";
 import Section from "@/components/shared/Section";
 
-// Every table, grouped by seating area, as buttons that choose the table.
-// Same layout as dashboard/TableFloor; when one changes, check the other.
+// Same layout as dashboard/TableFloor; when one changes, check the other
 export default function TablePickerFloor({
   tables,
   activeOrders,

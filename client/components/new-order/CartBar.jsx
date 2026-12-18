@@ -13,7 +13,6 @@ import { getCartTotal, useCartStore } from "@/store/useCartStore";
 import { formatPrice } from "@/utils/formatPrice";
 import { pluralize } from "@/utils/pluralize";
 
-// Below `lg`: a bar above the tabs with the running total. Opens the order.
 export default function CartBar() {
   // Get the items from the cart and count them
   const items = useCartStore((state) => state.items);

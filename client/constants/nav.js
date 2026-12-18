@@ -9,8 +9,7 @@ import {
 } from "lucide-react";
 import { ROUTES } from "./routes";
 
-// Every navigation link, in two groups. "Service" is used all day, "Manage"
-// is occasional setup. Keep this order: MobileNav reads the groups by position.
+// Keep this order: MobileNav reads the groups by position
 export const NAV_ITEMS = [
   {
     label: "Service",

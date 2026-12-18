@@ -2,8 +2,7 @@ import { Minus, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCartStore } from "@/store/useCartStore";
 
-// Adds an item to the cart and changes how many. Only "plus" shows until the
-// item is in the cart. `item`: { menuItemId, name, unitPrice }
+// item: { menuItemId, name, unitPrice }
 export default function QuantityStepper({ item }) {
   const { items, addItem, setQuantity, removeItem } = useCartStore();
 

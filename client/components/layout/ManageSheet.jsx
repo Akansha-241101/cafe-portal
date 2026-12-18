@@ -15,7 +15,6 @@ import {
 import { cn } from "@/lib/utils";
 import { isActiveRoute } from "@/utils/isActiveRoute";
 
-// The "Manage" tab in the mobile bottom bar. Opens the setup pages in a sheet.
 export default function ManageSheet({ items }) {
   const pathname = usePathname();
 

@@ -6,8 +6,6 @@ import { ROUTES } from "@/constants/routes";
 import { formatPrice } from "@/utils/formatPrice";
 import { formatTime } from "@/utils/formatTime";
 
-// Orders as rows; the whole row opens the bill. Pass `showStatus` when the
-// list mixes active and closed orders.
 export default function OrderList({ orders, showStatus = false }) {
   return (
     <ul className="divide-y overflow-hidden rounded-xl border bg-card">
